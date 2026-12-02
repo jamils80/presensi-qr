@@ -407,8 +407,8 @@
   <script>
     const RAW_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxHhTfb4ENIEkA_QJEiT8dhYLeysGrXxZw7yH--oE1-PZ0vnmMm1vVpT1jcd3toRbwN/exec";
     const WEB_APP_URL = RAW_WEB_APP_URL.replace(/\/u\/\d+\//, '/');
-    const LOGO_SEKOLAH = "https://lh3.googleusercontent.com/d/1gj5Xy_Gk9UHulau-_vf3IZuYlQtQN6Jz";
-    const LOGO_SAMPING_HEADER = "https://lh3.googleusercontent.com/d/1KZZymSyz_c9hLLoV2Rcx5_VrabMre6Db";
+    // Logo tunggal pada kartu menggunakan file smk.png (ID Drive: 1KZZymSyz_c9hLLoV2Rcx5_VrabMre6Db)
+    const LOGO_KARTU_SMK = "https://lh3.googleusercontent.com/d/1KZZymSyz_c9hLLoV2Rcx5_VrabMre6Db";
 
     let dataSiswa = [], dataGuru = [], dataAdmin = [];
     let modSiswa, modGuru, modAdmin, modCetakMassalA4;
@@ -653,7 +653,7 @@
     });
 
     // =========================================================================
-    // CETAK KARTU TANDA SISWA & GURU KERTAS A4 (10 KARTU PER LEMBAR)
+    // CETAK KARTU TANDA SISWA & GURU KERTAS A4 (10 KARTU PER LEMBAR - 1 LOGO)
     // =========================================================================
     function bukaModalCetakMassal(tipe) {
       modeCetakMassalAktif = tipe;
@@ -760,16 +760,13 @@
             <div class="id-card ${temaClass}">
               <div class="card-header-bar">
                 <div class="school-brand">
-                  <img src="${LOGO_SEKOLAH}" class="school-logo" alt="Logo Sekolah" onerror="this.style.display='none'">
+                  <img src="${LOGO_KARTU_SMK}" class="school-logo" alt="Logo SMK" onerror="this.style.display='none'">
                   <div class="school-title">
                     <span class="top-text">PEMERINTAH PROVINSI JAWA TIMUR</span>
                     <span class="main-text">SMK NEGERI 1 PURWOASRI</span>
                   </div>
                 </div>
-                <div class="header-right-group">
-                  <span class="card-badge-type">${badgeTeks}</span>
-                  <img src="${LOGO_SAMPING_HEADER}" class="header-side-logo" alt="Logo Tambahan" onerror="this.style.display='none'">
-                </div>
+                <span class="card-badge-type">${badgeTeks}</span>
               </div>
               <div class="card-body-content">
                 <div class="identity-details">
@@ -838,15 +835,13 @@
             .card-guru .card-header-bar { background: linear-gradient(135deg, #065f46 0%, #047857 100%); color: #ffffff; }
             .card-guru .card-badge-type { background: #fde047; color: #064e3b; }
             .card-guru .card-footer-bar { background: #d1fae5; color: #065f46; border-top: 1px solid #a7f3d0; }
-            .card-header-bar { padding: 2mm 3mm; display: flex; align-items: center; justify-content: space-between; gap: 1.5mm; }
-            .school-brand { display: flex; align-items: center; gap: 1.8mm; min-width: 0; }
-            .school-logo { width: 7.2mm; height: 7.2mm; object-fit: contain; background: #ffffff; border-radius: 50%; padding: 0.4mm; flex-shrink: 0; }
-            .school-title { line-height: 1.15; min-width: 0; }
-            .school-title .top-text { font-size: 5pt; font-weight: 500; display: block; white-space: nowrap; }
-            .school-title .main-text { font-size: 7pt; font-weight: 800; display: block; white-space: nowrap; }
-            .header-right-group { display: flex; align-items: center; gap: 1.5mm; flex-shrink: 0; }
-            .card-badge-type { font-size: 5.2pt; font-weight: 800; padding: 0.7mm 1.6mm; border-radius: 1.3mm; text-transform: uppercase; white-space: nowrap; }
-            .header-side-logo { width: 7.2mm; height: 7.2mm; object-fit: contain; background: #ffffff; border-radius: 50%; padding: 0.4mm; flex-shrink: 0; }
+            .card-header-bar { padding: 2.2mm 3.5mm; display: flex; align-items: center; justify-content: space-between; gap: 2mm; }
+            .school-brand { display: flex; align-items: center; gap: 2mm; }
+            .school-logo { width: 7.5mm; height: 7.5mm; object-fit: contain; background: #ffffff; border-radius: 50%; padding: 0.4mm; }
+            .school-title { line-height: 1.15; }
+            .school-title .top-text { font-size: 5.5pt; font-weight: 500; display: block; }
+            .school-title .main-text { font-size: 7.5pt; font-weight: 800; display: block; }
+            .card-badge-type { font-size: 5.8pt; font-weight: 800; padding: 0.8mm 2mm; border-radius: 1.5mm; text-transform: uppercase; white-space: nowrap; }
             .card-body-content { padding: 2.2mm 3.5mm; display: flex; align-items: center; justify-content: space-between; gap: 2.5mm; flex: 1; }
             .identity-details { flex: 1; min-width: 0; }
             .person-name { font-size: 8.5pt; font-weight: 800; color: #0f172a; line-height: 1.2; margin-bottom: 1.5mm; text-transform: uppercase; }
@@ -871,7 +866,7 @@
       w.document.close();
     }
 
-    // --- CETAK KARTU QR SATUAN ---
+    // --- CETAK KARTU QR SATUAN (1 LOGO SMK.PNG) ---
     function cetakKartuQR(judulKartu, kode, nama, subInfo) {
       const qr = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(kode)}`;
       const w = window.open('', '_blank');
@@ -883,9 +878,9 @@
           <title>Cetak Kartu QR - ${nama}</title>
           <style>
             body { font-family: Arial, sans-serif; text-align: center; padding: 25px; margin: 0; }
-            .kartu-qr-cetak { border: 2px solid #0d6efd; border-radius: 14px; padding: 16px; width: 265px; display: inline-block; background: #fff; }
-            .header-satuan { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-            .header-satuan img { width: 32px; height: 32px; object-fit: contain; }
+            .kartu-qr-cetak { border: 2px solid #0d6efd; border-radius: 14px; padding: 18px; width: 250px; display: inline-block; background: #fff; }
+            .header-satuan { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+            .header-satuan img { width: 34px; height: 34px; object-fit: contain; }
             @media print {
               body * { visibility: hidden !important; }
               .kartu-qr-cetak, .kartu-qr-cetak * { visibility: visible !important; }
@@ -896,12 +891,11 @@
         <body>
           <div class="kartu-qr-cetak">
             <div class="header-satuan">
-              <img src="${LOGO_SEKOLAH}" alt="Logo Sekolah" onerror="this.style.display='none'">
-              <div style="text-align:center; line-height:1.2;">
-                <div style="font-size:8.5pt;font-weight:bold;color:#0d6efd;">SMK NEGERI 1 PURWOASRI</div>
-                <div style="font-size:7.5pt;color:#555;">${judulKartu}</div>
+              <img src="${LOGO_KARTU_SMK}" alt="Logo SMK" onerror="this.style.display='none'">
+              <div style="text-align:left; line-height:1.2;">
+                <div style="font-size:9pt;font-weight:bold;color:#0d6efd;">SMK NEGERI 1 PURWOASRI</div>
+                <div style="font-size:7.8pt;color:#555;">${judulKartu}</div>
               </div>
-              <img src="${LOGO_SAMPING_HEADER}" alt="Logo Tambahan" onerror="this.style.display='none'">
             </div>
             <img src="${qr}" width="160" height="160">
             <h4 style="margin:10px 0 3px 0;font-size:11pt;">${nama}</h4>
