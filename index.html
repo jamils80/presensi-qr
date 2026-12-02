@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>System Presensi QR Code - SMKN 1 Purwoasri</title>
+  <title>System Presensi - SMKN 1 Purwoasri</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
@@ -54,6 +54,23 @@
     #reader {
       border-radius: 14px;
       overflow: hidden;
+      border: 3px solid transparent;
+      transition: border-color 0.25s ease;
+    }
+    #reader.border-scan-ok {
+      border-color: #16a34a;
+    }
+    #reader.border-scan-warn {
+      border-color: #f59e0b;
+    }
+    .scan-alert-box {
+      border-radius: 14px;
+      text-align: left;
+      animation: popAlert 0.25s ease-out;
+    }
+    @keyframes popAlert {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -107,7 +124,7 @@
       </div>
 
       <div id="reader"></div>
-      <div id="result" class="mt-4 alert d-none" role="alert"></div>
+      <div id="result" class="mt-3 alert d-none" role="alert"></div>
 
       <!-- Menu Laporan & Monitoring -->
       <hr class="my-4">
@@ -270,6 +287,7 @@
 
     let html5QrCode;
     let isProcessing = false;
+    let countdownInterval = null;
     let modalLaporanGuruElement = null;
     let modalMonSiswa = null;
     let dataMonitoringAktif = null;
@@ -294,29 +312,124 @@
       boxKegiatan.style.display = (tipe === 'guru') ? 'block' : 'none';
     }
 
+    function playBeep(isSuccess) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(isSuccess ? 880 : 330, audioCtx.currentTime);
+        if (isSuccess) {
+          oscillator.frequency.setValueAtTime(1174.66, audioCtx.currentTime + 0.12);
+        }
+        gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.31);
+      } catch (e) {}
+    }
+
+    function resetKeModeScan() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      const readerEl = document.getElementById('reader');
+      const resultDiv = document.getElementById('result');
+      readerEl.classList.remove('border-scan-ok', 'border-scan-warn');
+      resultDiv.classList.add('d-none');
+      isProcessing = false;
+    }
+
     function onScanSuccess(decodedText) {
       if (isProcessing) return;
       isProcessing = true;
 
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+
+      const readerEl = document.getElementById('reader');
       const resultDiv = document.getElementById('result');
-      resultDiv.className = 'mt-4 alert alert-info';
+      resultDiv.className = 'mt-3 alert alert-info scan-alert-box';
       resultDiv.classList.remove('d-none');
-      resultDiv.innerText = 'Memproses data QR: ' + decodedText + '...';
+      resultDiv.innerHTML = `
+        <div class="d-flex align-items-center gap-2">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          <div>Memproses data QR: <b>${decodedText}</b>...</div>
+        </div>
+      `;
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       const targetGithubUrl = "https://jamils80.github.io/presensi-qr/";
-      
       const tipe = document.getElementById('tipePresensi').value;
-      let finalRedirectUrl = "";
+      let requestUrl = "";
 
       if (tipe === 'guru') {
         const kegiatan = document.getElementById('kegiatanGuru').value;
-        finalRedirectUrl = cleanUrl + '?nip=' + encodeURIComponent(decodedText) + '&tipe=guru&kegiatan=' + encodeURIComponent(kegiatan) + '&redirect_url=' + encodeURIComponent(targetGithubUrl);
+        requestUrl = cleanUrl + '?nip=' + encodeURIComponent(decodedText) + '&tipe=guru&kegiatan=' + encodeURIComponent(kegiatan) + '&redirect_url=' + encodeURIComponent(targetGithubUrl);
       } else {
-        finalRedirectUrl = cleanUrl + '?nis=' + encodeURIComponent(decodedText) + '&tipe=siswa&redirect_url=' + encodeURIComponent(targetGithubUrl);
+        requestUrl = cleanUrl + '?nis=' + encodeURIComponent(decodedText) + '&tipe=siswa&redirect_url=' + encodeURIComponent(targetGithubUrl);
       }
 
-      window.location.href = finalRedirectUrl;
+      fetch(requestUrl)
+        .then(res => res.text())
+        .then(responseText => {
+          let isSuccess = false;
+          let pesanHtml = "";
+
+          try {
+            const json = JSON.parse(responseText);
+            isSuccess = !!json.success;
+            pesanHtml = json.message || "Data presensi berhasil diproses.";
+          } catch (e) {
+            // Ekstrak isi pesan dari respon HTML doGet Apps Script
+            const doc = new DOMParser().parseFromString(responseText, 'text/html');
+            const alertBox = doc.querySelector('.alert');
+            isSuccess = responseText.indexOf('Presensi Berhasil!') !== -1;
+            pesanHtml = alertBox ? alertBox.innerHTML.trim() : `QR <b>${decodedText}</b> berhasil diproses.`;
+          }
+
+          playBeep(isSuccess);
+          readerEl.classList.remove('border-scan-ok', 'border-scan-warn');
+          readerEl.classList.add(isSuccess ? 'border-scan-ok' : 'border-scan-warn');
+
+          resultDiv.className = `mt-3 alert ${isSuccess ? 'alert-success' : 'alert-warning'} scan-alert-box shadow-sm`;
+          resultDiv.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="fs-6">
+                <i class="fa-solid ${isSuccess ? 'fa-circle-check text-success' : 'fa-triangle-exclamation text-warning'} me-1"></i>
+                ${isSuccess ? 'Presensi Berhasil!' : 'Peringatan Presensi'}
+              </strong>
+              <span class="badge bg-dark" id="scanResetTimer">Kembali scan: 3d</span>
+            </div>
+            <div class="small mt-1">${pesanHtml}</div>
+          `;
+
+          // Otomatis kembali siap memindai QR berikutnya setelah 3 detik
+          let detik = 3;
+          countdownInterval = setInterval(() => {
+            detik--;
+            const timerBadge = document.getElementById('scanResetTimer');
+            if (detik > 0) {
+              if (timerBadge) timerBadge.innerText = `Kembali scan: ${detik}d`;
+            } else {
+              resetKeModeScan();
+            }
+          }, 1000);
+        })
+        .catch(() => {
+          playBeep(false);
+          resultDiv.className = 'mt-3 alert alert-danger scan-alert-box';
+          resultDiv.innerHTML = `
+            <strong><i class="fa-solid fa-wifi me-1"></i> Gagal Terhubung ke Server!</strong>
+            <div class="small mt-1">Memulihkan kamera untuk scan berikutnya dalam 3 detik...</div>
+          `;
+          setTimeout(resetKeModeScan, 3000);
+        });
     }
 
     function initCamera() {
