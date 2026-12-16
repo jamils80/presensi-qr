@@ -7,7 +7,6 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- LIBRARY SWEETALERT2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body {
@@ -132,7 +131,7 @@
         </li>
         <li class="nav-item">
           <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabGuru" type="button">
-            <i class="fa-solid fa-chalkboard-user me-2"></i> Data Guru
+            <i class="fa-solid fa-chalkboard-user me-2"></i> Data Guru & Operator
           </button>
         </li>
         <li class="nav-item">
@@ -191,13 +190,13 @@
           </div>
         </div>
 
-        <!-- TAB 2: MANAJEMEN DATA GURU -->
+        <!-- TAB 2: MANAJEMEN DATA GURU & AKUN OPERATOR -->
         <div class="tab-pane fade" id="tabGuru">
           <div class="card card-dashboard p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
-                <h5 class="fw-bold mb-0 text-primary">Master Data Guru & Kepala Sekolah</h5>
-                <small class="text-muted">Catatan: Baris pertama (Kepala Sekolah) digunakan otomatis untuk TTD laporan PDF.</small>
+                <h5 class="fw-bold mb-0 text-primary">Master Data Guru & Akun Operator Presensi</h5>
+                <small class="text-muted">Login Operator menggunakan <b>NIP</b> pada tabel ini &bull; Password default otomatis: <span class="badge bg-dark">123456</span></small>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <input type="text" id="cariGuru" class="form-control form-control-sm" style="width: 190px;" placeholder="Cari NIP / Nama Guru..." onkeyup="filterTabelGuru()">
@@ -214,16 +213,17 @@
               <table class="table table-hover table-bordered align-middle" style="font-size: 0.9rem;">
                 <thead class="table-light text-center sticky-top">
                   <tr>
-                    <th width="6%">No</th>
-                    <th width="10%">QR</th>
-                    <th width="22%">NIP / Kode</th>
+                    <th width="5%">No</th>
+                    <th width="8%">QR</th>
+                    <th width="20%">NIP (Username)</th>
                     <th>Nama Guru</th>
-                    <th width="20%">Jabatan / Mapel</th>
+                    <th width="16%">Jabatan / Mapel</th>
+                    <th width="15%">Password Login</th>
                     <th width="16%">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyGuru">
-                  <tr><td colspan="6" class="text-center py-4 text-muted">Memuat data guru...</td></tr>
+                  <tr><td colspan="7" class="text-center py-4 text-muted">Memuat data guru...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -235,10 +235,10 @@
           <div class="card card-dashboard p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
-                <h5 class="fw-bold mb-0 text-primary">Jadwal Operator Presensi Harian</h5>
+                <h5 class="fw-bold mb-0 text-primary">Jadwal Operator Presensi Harian (Dari Sheet Guru)</h5>
                 <small class="text-muted">
-                  <span class="badge bg-info text-dark">Presensi Siswa: &gt; 1 Operator/Hari</span>
-                  <span class="badge bg-warning text-dark">Presensi Guru: Maks. 1 Operator/Hari</span>
+                  <span class="badge bg-info text-dark">Presensi Siswa: &gt; 1 Guru/Hari</span>
+                  <span class="badge bg-warning text-dark">Presensi Guru: Maks. 1 Guru/Hari</span>
                 </small>
               </div>
               <div class="d-flex flex-wrap gap-2">
@@ -264,9 +264,9 @@
                     <th width="6%">No</th>
                     <th width="18%">Tanggal Tugas</th>
                     <th width="18%">Tipe Presensi</th>
-                    <th width="20%">Username</th>
-                    <th>Nama Operator / Guru</th>
-                    <th width="15%">Aksi</th>
+                    <th width="22%">NIP Operator</th>
+                    <th>Nama Guru / Operator</th>
+                    <th width="14%">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyJadwalOperator">
@@ -281,7 +281,10 @@
         <div class="tab-pane fade" id="tabAdmin">
           <div class="card card-dashboard p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-bold mb-0 text-primary">Daftar Akun Admin / Petugas</h5>
+              <div>
+                <h5 class="fw-bold mb-0 text-primary">Daftar Akun Admin / Super Admin</h5>
+                <small class="text-muted">Akun dengan role <b>Super Admin</b> dapat memindai presensi siswa & guru sekaligus di scanner.</small>
+              </div>
               <button class="btn btn-success btn-sm fw-bold" onclick="bukaModalAdmin()">
                 <i class="fa-solid fa-user-plus me-1"></i> Tambah User Admin
               </button>
@@ -339,16 +342,16 @@
 
             <div class="alert alert-info py-2 px-3 small mb-3" id="infoAturanJadwal">
               <i class="fa-solid fa-circle-info me-1"></i>
-              <b>Presensi Siswa:</b> Anda dapat mencentang <b>lebih dari 1 operator/guru</b> untuk bertugas pada tanggal ini.
+              <b>Presensi Siswa:</b> Anda dapat mencentang <b>lebih dari 1 guru</b> untuk bertugas pada tanggal ini.
             </div>
 
             <div class="mb-2 d-flex justify-content-between align-items-center">
-              <label class="form-label fw-bold small mb-0">Pilih Operator / Guru Terdaftar:</label>
-              <input type="text" id="cariChecklistOp" class="form-control form-control-sm" style="width: 175px;" placeholder="Cari nama operator..." onkeyup="renderChecklistOperatorModal()">
+              <label class="form-label fw-bold small mb-0">Pilih Guru (Sheet Guru):</label>
+              <input type="text" id="cariChecklistOp" class="form-control form-control-sm" style="width: 175px;" placeholder="Cari NIP / nama guru..." onkeyup="renderChecklistOperatorModal()">
             </div>
 
             <div id="boxChecklistOperator" class="border rounded-3 p-2 bg-light mb-3" style="max-height: 240px; overflow-y: auto; font-size: 0.86rem;">
-              <div class="text-center text-muted py-3">Memuat daftar akun operator...</div>
+              <div class="text-center text-muted py-3">Memuat daftar guru...</div>
             </div>
 
             <button type="submit" id="btnSimpanJadwalOp" class="btn btn-primary w-100 fw-bold py-2">
@@ -360,7 +363,7 @@
     </div>
   </div>
 
-  <!-- MODAL CETAK KARTU TANDA SISWA & GURU KERTAS A4 (10 KARTU PER LEMBAR) -->
+  <!-- MODAL CETAK KARTU TANDA SISWA & GURU KERTAS A4 -->
   <div class="modal fade" id="modalCetakMassalA4" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content" style="border-radius: 18px;">
@@ -435,7 +438,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT GURU -->
+  <!-- MODAL TAMBAH / EDIT GURU & PASSWORD OPERATOR -->
   <div class="modal fade" id="modalGuru" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius: 16px;">
@@ -447,16 +450,21 @@
           <form id="formGuru">
             <input type="hidden" id="guruRowIndex">
             <div class="mb-3">
-              <label class="form-label fw-bold small">NIP / Kode Guru</label>
+              <label class="form-label fw-bold small">NIP / Kode Guru (Username Login Operator)</label>
               <input type="text" id="guruNip" class="form-control" placeholder="Contoh: 19650525 199103 1 020" required>
             </div>
             <div class="mb-3">
               <label class="form-label fw-bold small">Nama Guru & Gelar</label>
               <input type="text" id="guruNama" class="form-control" placeholder="Contoh: SUWANDRA, S.Pd., M.Pd." required>
             </div>
-            <div class="mb-4">
+            <div class="mb-3">
               <label class="form-label fw-bold small">Jabatan / Mata Pelajaran</label>
               <input type="text" id="guruJabatan" class="form-control" placeholder="Contoh: FISIKA / Kepala Sekolah">
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-bold small">Password Login Operator (Kolom E)</label>
+              <input type="text" id="guruPassword" class="form-control" placeholder="Kosongkan untuk default: 123456">
+              <small class="text-muted">Jika dikosongkan saat tambah baru, otomatis terisi <b>123456</b>.</small>
             </div>
             <button type="submit" id="btnSimpanGuru" class="btn btn-primary w-100 fw-bold py-2">Simpan Data Guru</button>
           </form>
@@ -502,7 +510,6 @@
     </div>
   </div>
 
-  <!-- KANVAS ANIMASI SALJU RUNTUH -->
   <canvas id="snowCanvas"></canvas>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -520,7 +527,7 @@
       toast: true,
       position: 'top-end',
       showConfirmButton: false,
-      timer: 2500,
+      timer: 2600,
       timerProgressBar: true
     });
 
@@ -625,7 +632,7 @@
           dataSiswa          = res.siswa || [];
           dataGuru           = res.guru || [];
           dataAdmin          = res.admin || [];
-          dataOperator       = res.operator || [];
+          dataOperator       = res.guru || []; // Sinkron langsung dari sheet Guru
           dataJadwalOperator = res.jadwalOperator || [];
 
           const selKelas = document.getElementById('filterKelasSiswa');
@@ -635,7 +642,7 @@
           selKelas.value = curVal;
 
           filterTabelSiswa();
-          renderGuru(dataGuru);
+          filterTabelGuru();
           filterTabelJadwalOperator();
           renderAdmin(dataAdmin);
         });
@@ -703,23 +710,33 @@
       }, 'btnSimpanSiswa', modSiswa);
     });
 
-    // --- 2. RENDER & CRUD GURU ---
+    // --- 2. RENDER & CRUD GURU (TERMASUK PASSWORD DEFAULT & RESET) ---
     function renderGuru(list) {
       const tbody = document.getElementById('tbodyGuru');
-      if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted">Tidak ada data guru.</td></tr>'; return; }
+      if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-muted">Tidak ada data guru.</td></tr>'; return; }
 
       tbody.innerHTML = list.map((g, i) => {
         const qr = `https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=${encodeURIComponent(g.nip)}`;
         const isKepsek = (g.rowIndex === 2);
+        const passBadge = g.isDefaultPassword
+          ? `<span class="badge bg-secondary">Default: ${g.password}</span>`
+          : `<span class="badge bg-success"><i class="fa-solid fa-lock me-1"></i>Custom</span>`;
+
         return `<tr class="${isKepsek ? 'table-info' : ''}">
           <td class="text-center">${i + 1}</td>
           <td class="text-center"><img src="${qr}" width="45" height="45"></td>
           <td class="text-center fw-bold text-primary">${g.nip}</td>
           <td class="fw-semibold">${g.nama} ${isKepsek ? '<span class="badge bg-primary ms-1">TTD Kepsek</span>' : ''}</td>
           <td>${g.jabatan || '-'}</td>
+          <td class="text-center">
+            ${passBadge}
+            <button class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" title="Reset Password ke Default (123456)" onclick="resetPasswordGuru(${g.rowIndex}, '${g.nama.replace(/'/g, "\\'")}')">
+              <i class="fa-solid fa-key text-danger"></i>
+            </button>
+          </td>
           <td class="text-center text-nowrap">
             <button class="btn btn-sm btn-outline-dark" title="Cetak Kartu QR" onclick="cetakKartuQR('KARTU PRESENSI GURU', '${g.nip}', '${g.nama.replace(/'/g, "\\'")}', '${(g.jabatan || 'Guru SMKN 1 Purwoasri').replace(/'/g, "\\'")}')"><i class="fa-solid fa-qrcode"></i></button>
-            <button class="btn btn-sm btn-warning" title="Edit" onclick="editGuru(${g.rowIndex})"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-warning" title="Edit Guru & Password" onclick="editGuru(${g.rowIndex})"><i class="fa-solid fa-pen"></i></button>
             ${!isKepsek ? `<button class="btn btn-sm btn-danger" title="Hapus" onclick="hapusData('hapusGuruPresensi', ${g.rowIndex}, '${g.nama.replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash"></i></button>` : ''}
           </td>
         </tr>`;
@@ -735,18 +752,48 @@
       document.getElementById('judulModalGuru').innerText = "Tambah Data Guru";
       document.getElementById('guruRowIndex').value = "";
       document.getElementById('formGuru').reset();
+      document.getElementById('guruPassword').value = "123456";
       modGuru.show();
     }
 
     function editGuru(rIdx) {
       const g = dataGuru.find(x => x.rowIndex === rIdx);
       if (!g) return;
-      document.getElementById('judulModalGuru').innerText = "Edit Data Guru";
+      document.getElementById('judulModalGuru').innerText = "Edit Data Guru & Password";
       document.getElementById('guruRowIndex').value = g.rowIndex;
       document.getElementById('guruNip').value = g.nip;
       document.getElementById('guruNama').value = g.nama;
       document.getElementById('guruJabatan').value = g.jabatan;
+      document.getElementById('guruPassword').value = g.password || "123456";
       modGuru.show();
+    }
+
+    function resetPasswordGuru(rowIndex, namaGuru) {
+      Swal.fire({
+        title: 'Reset Password ke Default?',
+        html: `Password login operator untuk <b>${namaGuru}</b> akan dikembalikan menjadi <b>123456</b>.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#0d6efd',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Reset (123456)',
+        cancelButtonText: 'Batal'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: "resetPasswordGuruDefault", rowIndex: rowIndex })
+        })
+        .then(r => r.json())
+        .then(r => {
+          if (r.success) {
+            Toast.fire({ icon: 'success', title: r.message });
+            muatSemuaData();
+          } else {
+            Swal.fire({ icon: 'error', title: 'Gagal', text: r.message });
+          }
+        });
+      });
     }
 
     document.getElementById('formGuru').addEventListener('submit', function(e) {
@@ -756,12 +803,13 @@
         rowIndex: document.getElementById('guruRowIndex').value,
         nip: document.getElementById('guruNip').value,
         nama: document.getElementById('guruNama').value,
-        jabatan: document.getElementById('guruJabatan').value
+        jabatan: document.getElementById('guruJabatan').value,
+        password: document.getElementById('guruPassword').value
       }, 'btnSimpanGuru', modGuru);
     });
 
     // =========================================================================
-    // 2B. MANAJEMEN JADWAL OPERATOR PRESENSI HARIAN
+    // 2B. MANAJEMEN JADWAL OPERATOR PRESENSI HARIAN (SUMBER: SHEET GURU)
     // =========================================================================
     function formatTanggalIndo(tglStr) {
       if (!tglStr) return '-';
@@ -821,11 +869,11 @@
       if (tipe === 'siswa') {
         infoBox.className = 'alert alert-info py-2 px-3 small mb-3';
         infoBox.innerHTML = isEdit
-          ? '<i class="fa-solid fa-circle-info me-1"></i> <b>Mode Edit:</b> Pilih operator pengganti untuk jadwal ini.'
-          : '<i class="fa-solid fa-circle-info me-1"></i> <b>Presensi Siswa:</b> Anda dapat mencentang <b>lebih dari 1 operator/guru</b> untuk bertugas pada tanggal ini.';
+          ? '<i class="fa-solid fa-circle-info me-1"></i> <b>Mode Edit:</b> Pilih guru pengganti untuk jadwal ini.'
+          : '<i class="fa-solid fa-circle-info me-1"></i> <b>Presensi Siswa:</b> Anda dapat mencentang <b>lebih dari 1 guru</b> untuk bertugas pada tanggal ini.';
       } else {
         infoBox.className = 'alert alert-warning py-2 px-3 small mb-3';
-        infoBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i> <b>Presensi Guru:</b> Hanya diperbolehkan <b>1 operator</b> pada setiap harinya.';
+        infoBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i> <b>Presensi Guru:</b> Hanya diperbolehkan <b>1 guru operator</b> pada setiap harinya.';
         if (selectedOperatorUsernames.length > 1) {
           selectedOperatorUsernames = [selectedOperatorUsernames[0]];
         }
@@ -840,50 +888,49 @@
       const isEdit = !!document.getElementById('jadwalRowIndex').value;
       const inputType = (tipe === 'guru' || isEdit) ? 'radio' : 'checkbox';
 
-      if (!dataOperator || dataOperator.length === 0) {
-        container.innerHTML = '<div class="text-center text-danger py-3">Belum ada akun operator terdaftar. Operator/guru dapat mendaftar via Sign Up di halaman scanner.</div>';
+      if (!dataGuru || dataGuru.length === 0) {
+        container.innerHTML = '<div class="text-center text-danger py-3">Belum ada data guru di sheet Guru.</div>';
         return;
       }
 
-      const listFiltered = dataOperator.filter(op =>
-        op.nama.toLowerCase().includes(keyword) ||
-        op.username.toLowerCase().includes(keyword) ||
-        (op.jabatan || '').toLowerCase().includes(keyword)
+      const listFiltered = dataGuru.filter(g =>
+        g.nama.toLowerCase().includes(keyword) ||
+        g.nip.toLowerCase().includes(keyword) ||
+        (g.jabatan || '').toLowerCase().includes(keyword)
       );
 
       if (listFiltered.length === 0) {
-        container.innerHTML = '<div class="text-center text-muted py-3">Operator tidak ditemukan.</div>';
+        container.innerHTML = '<div class="text-center text-muted py-3">Data guru tidak ditemukan.</div>';
         return;
       }
 
-      container.innerHTML = listFiltered.map(op => {
-        const isChecked = selectedOperatorUsernames.includes(op.username);
+      container.innerHTML = listFiltered.map(g => {
+        const isChecked = selectedOperatorUsernames.includes(g.nip);
         return `
           <label class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-2 mb-1" style="cursor:pointer;">
             <div class="d-flex align-items-center gap-2 text-truncate">
-              <input type="${inputType}" name="pilihOpJadwal" class="form-check-input m-0" value="${op.username}" ${isChecked ? 'checked' : ''} onchange="togglePilihOpJadwal('${op.username}', this.checked)">
+              <input type="${inputType}" name="pilihOpJadwal" class="form-check-input m-0" value="${g.nip}" ${isChecked ? 'checked' : ''} onchange="togglePilihOpJadwal('${g.nip}', this.checked)">
               <div class="text-truncate">
-                <div class="fw-bold text-dark text-truncate">${op.nama}</div>
-                <small class="text-muted">${op.jabatan || 'Operator'}</small>
+                <div class="fw-bold text-dark text-truncate">${g.nama}</div>
+                <small class="text-muted">${g.jabatan || 'Guru'} &bull; NIP: ${g.nip}</small>
               </div>
             </div>
-            <span class="badge bg-secondary ms-2">${op.username}</span>
           </label>
         `;
       }).join('');
     }
 
-    function togglePilihOpJadwal(username, checked) {
+    function togglePilihOpJadwal(nip, checked) {
       const tipe = document.getElementById('jadwalTipe').value;
       const isEdit = !!document.getElementById('jadwalRowIndex').value;
 
       if (tipe === 'guru' || isEdit) {
-        selectedOperatorUsernames = checked ? [username] : [];
+        selectedOperatorUsernames = checked ? [nip] : [];
       } else {
         if (checked) {
-          if (!selectedOperatorUsernames.includes(username)) selectedOperatorUsernames.push(username);
+          if (!selectedOperatorUsernames.includes(nip)) selectedOperatorUsernames.push(nip);
         } else {
-          selectedOperatorUsernames = selectedOperatorUsernames.filter(u => u !== username);
+          selectedOperatorUsernames = selectedOperatorUsernames.filter(u => u !== nip);
         }
       }
     }
@@ -915,13 +962,13 @@
     document.getElementById('formJadwalOperator').addEventListener('submit', function(e) {
       e.preventDefault();
       if (selectedOperatorUsernames.length === 0) {
-        Swal.fire({ icon: 'warning', title: 'Operator Belum Dipilih', text: 'Silakan pilih minimal 1 operator/guru!', confirmButtonColor: '#0d6efd' });
+        Swal.fire({ icon: 'warning', title: 'Guru Belum Dipilih', text: 'Silakan pilih minimal 1 guru pelaksana!', confirmButtonColor: '#0d6efd' });
         return;
       }
 
-      const operatorsPayload = selectedOperatorUsernames.map(uname => {
-        const found = dataOperator.find(o => o.username === uname);
-        return { username: uname, nama: found ? found.nama : uname };
+      const operatorsPayload = selectedOperatorUsernames.map(nip => {
+        const found = dataGuru.find(g => g.nip === nip);
+        return { username: nip, nama: found ? found.nama : nip };
       });
 
       kirimPost({
@@ -1240,7 +1287,7 @@
       w.document.close();
     }
 
-    // --- HELPER FETCH POST & DELETE (SWEETALERT2) ---
+    // --- HELPER FETCH POST & DELETE ---
     function kirimPost(payload, btnId, modalObj) {
       const btn = document.getElementById(btnId);
       const oldText = btn.innerHTML;
@@ -1294,7 +1341,6 @@
     }
   </script>
 
-  <!-- SCRIPT PARTIKEL SALJU RUNTUH LEMBUT -->
   <script>
   (function() {
     const canvas = document.getElementById('snowCanvas');
