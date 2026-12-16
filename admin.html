@@ -7,6 +7,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- LIBRARY SWEETALERT2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body {
       font-family: 'Poppins', sans-serif;
@@ -15,7 +17,6 @@
       overflow-x: hidden;
       background-color: #0f172a !important;
     }
-    /* Background Image untuk Login & Dashboard Admin */
     body::before {
       content: "";
       position: fixed;
@@ -73,8 +74,9 @@
       background: rgba(255, 255, 255, 0.95) !important;
       backdrop-filter: blur(8px);
     }
-    .nav-pills .nav-link { font-weight: 600; border-radius: 12px; padding: 10px 20px; color: #0d6efd; }
+    .nav-pills .nav-link { font-weight: 600; border-radius: 12px; padding: 10px 18px; color: #0d6efd; }
     .nav-pills .nav-link.active { background-color: #0d6efd; color: #fff; }
+    .swal2-container { z-index: 2000 !important; }
   </style>
 </head>
 <body>
@@ -87,8 +89,6 @@
       </div>
       <h4 class="fw-bold text-primary mb-1">ADMIN PRESENSI QR</h4>
       <p class="text-muted small mb-4">SMK Negeri 1 Purwoasri</p>
-
-      <div id="loginAlert" class="alert alert-danger d-none small py-2"></div>
 
       <form id="formLogin">
         <div class="mb-3 text-start">
@@ -133,6 +133,11 @@
         <li class="nav-item">
           <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabGuru" type="button">
             <i class="fa-solid fa-chalkboard-user me-2"></i> Data Guru
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabJadwalOperator" type="button">
+            <i class="fa-solid fa-calendar-check me-2"></i> Jadwal Operator
           </button>
         </li>
         <li class="nav-item">
@@ -225,7 +230,54 @@
           </div>
         </div>
 
-        <!-- TAB 3: MANAJEMEN USER ADMIN -->
+        <!-- TAB 3: MANAJEMEN JADWAL OPERATOR PRESENSI HARIAN -->
+        <div class="tab-pane fade" id="tabJadwalOperator">
+          <div class="card card-dashboard p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h5 class="fw-bold mb-0 text-primary">Jadwal Operator Presensi Harian</h5>
+                <small class="text-muted">
+                  <span class="badge bg-info text-dark">Presensi Siswa: &gt; 1 Operator/Hari</span>
+                  <span class="badge bg-warning text-dark">Presensi Guru: Maks. 1 Operator/Hari</span>
+                </small>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <input type="date" id="filterTanggalJadwal" class="form-control form-control-sm" style="width: 155px;" onchange="filterTabelJadwalOperator()">
+                <select id="filterTipeJadwal" class="form-select form-select-sm" style="width: 155px;" onchange="filterTabelJadwalOperator()">
+                  <option value="">Semua Tipe</option>
+                  <option value="siswa">Presensi Siswa</option>
+                  <option value="guru">Presensi Guru</option>
+                </select>
+                <button class="btn btn-outline-secondary btn-sm" onclick="resetFilterJadwal()" title="Tampilkan Semua Tanggal">
+                  <i class="fa-solid fa-rotate-left"></i> Semua
+                </button>
+                <button class="btn btn-primary btn-sm fw-bold text-nowrap" onclick="bukaModalJadwalOperator()">
+                  <i class="fa-solid fa-calendar-plus me-1"></i> Tambah Jadwal
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 550px;">
+              <table class="table table-hover table-bordered align-middle" style="font-size: 0.9rem;">
+                <thead class="table-light text-center sticky-top">
+                  <tr>
+                    <th width="6%">No</th>
+                    <th width="18%">Tanggal Tugas</th>
+                    <th width="18%">Tipe Presensi</th>
+                    <th width="20%">Username</th>
+                    <th>Nama Operator / Guru</th>
+                    <th width="15%">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyJadwalOperator">
+                  <tr><td colspan="6" class="text-center py-4 text-muted">Memuat jadwal operator...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MANAJEMEN USER ADMIN -->
         <div class="tab-pane fade" id="tabAdmin">
           <div class="card card-dashboard p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -254,6 +306,56 @@
           </div>
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT JADWAL OPERATOR PRESENSI -->
+  <div class="modal fade" id="modalJadwalOperator" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 16px;">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold" id="judulModalJadwalOp">
+            <i class="fa-solid fa-calendar-plus me-2"></i> Atur Jadwal Operator Presensi
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="formJadwalOperator">
+            <input type="hidden" id="jadwalRowIndex">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-bold small">Tanggal Bertugas</label>
+                <input type="date" id="jadwalTanggal" class="form-control" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold small">Tipe Presensi</label>
+                <select id="jadwalTipe" class="form-select" onchange="onChangeTipeJadwal()">
+                  <option value="siswa">Presensi Siswa</option>
+                  <option value="guru">Presensi Guru</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="alert alert-info py-2 px-3 small mb-3" id="infoAturanJadwal">
+              <i class="fa-solid fa-circle-info me-1"></i>
+              <b>Presensi Siswa:</b> Anda dapat mencentang <b>lebih dari 1 operator/guru</b> untuk bertugas pada tanggal ini.
+            </div>
+
+            <div class="mb-2 d-flex justify-content-between align-items-center">
+              <label class="form-label fw-bold small mb-0">Pilih Operator / Guru Terdaftar:</label>
+              <input type="text" id="cariChecklistOp" class="form-control form-control-sm" style="width: 175px;" placeholder="Cari nama operator..." onkeyup="renderChecklistOperatorModal()">
+            </div>
+
+            <div id="boxChecklistOperator" class="border rounded-3 p-2 bg-light mb-3" style="max-height: 240px; overflow-y: auto; font-size: 0.86rem;">
+              <div class="text-center text-muted py-3">Memuat daftar akun operator...</div>
+            </div>
+
+            <button type="submit" id="btnSimpanJadwalOp" class="btn btn-primary w-100 fw-bold py-2">
+              <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Jadwal Operator
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -407,15 +509,21 @@
   <script>
     const RAW_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxHhTfb4ENIEkA_QJEiT8dhYLeysGrXxZw7yH--oE1-PZ0vnmMm1vVpT1jcd3toRbwN/exec";
     const WEB_APP_URL = RAW_WEB_APP_URL.replace(/\/u\/\d+\//, '/');
-    // Logo tunggal pada kartu menggunakan file smk.png (ID Drive: 1KZZymSyz_c9hLLoV2Rcx5_VrabMre6Db)
     const LOGO_KARTU_SMK = "https://lh3.googleusercontent.com/d/1KZZymSyz_c9hLLoV2Rcx5_VrabMre6Db";
 
-    let dataSiswa = [], dataGuru = [], dataAdmin = [];
-    let modSiswa, modGuru, modAdmin, modCetakMassalA4;
-    let modeCetakMassalAktif = "siswa"; // "siswa" atau "guru"
+    let dataSiswa = [], dataGuru = [], dataAdmin = [], dataOperator = [], dataJadwalOperator = [];
+    let modSiswa, modGuru, modAdmin, modCetakMassalA4, modJadwalOperator;
+    let modeCetakMassalAktif = "siswa";
+    let selectedOperatorUsernames = [];
 
-    // Konversi otomatis data kelas (misal: "X TPM 1", "XI TKJ 2", "XII AKL 1")
-    // menjadi identitas permanen 3-4 tahun: "TPM / Angk. 2026"
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 2500,
+      timerProgressBar: true
+    });
+
     function formatJurusanAngkatan(kelasStr) {
       const raw = String(kelasStr || '').trim().toUpperCase();
       if (!raw) return '-';
@@ -450,6 +558,7 @@
       modGuru  = new bootstrap.Modal(document.getElementById('modalGuru'));
       modAdmin = new bootstrap.Modal(document.getElementById('modalAdmin'));
       modCetakMassalA4 = new bootstrap.Modal(document.getElementById('modalCetakMassalA4'));
+      modJadwalOperator = new bootstrap.Modal(document.getElementById('modalJadwalOperator'));
 
       const savedUser = sessionStorage.getItem("presensiAdminUser");
       if (savedUser) tampilkanDashboard(JSON.parse(savedUser));
@@ -459,9 +568,7 @@
     document.getElementById('formLogin').addEventListener('submit', function(e) {
       e.preventDefault();
       const btn = document.getElementById('btnLogin');
-      const alertBox = document.getElementById('loginAlert');
       btn.disabled = true; btn.innerText = "Memverifikasi...";
-      alertBox.classList.add('d-none');
 
       fetch(WEB_APP_URL, {
         method: 'POST',
@@ -478,12 +585,12 @@
           sessionStorage.setItem("presensiAdminUser", JSON.stringify(res.user));
           tampilkanDashboard(res.user);
         } else {
-          alertBox.innerText = res.message; alertBox.classList.remove('d-none');
+          Swal.fire({ icon: 'error', title: 'Login Gagal', text: res.message, confirmButtonColor: '#0d6efd' });
         }
       })
       .catch(() => {
         btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK PANEL ADMIN';
-        alertBox.innerText = "Gagal terhubung ke server Apps Script!"; alertBox.classList.remove('d-none');
+        Swal.fire({ icon: 'error', title: 'Koneksi Gagal', text: 'Gagal terhubung ke server Apps Script!', confirmButtonColor: '#0d6efd' });
       });
     });
 
@@ -495,17 +602,31 @@
     }
 
     function logoutAdmin() {
-      sessionStorage.removeItem("presensiAdminUser");
-      location.reload();
+      Swal.fire({
+        title: 'Keluar dari Panel Admin?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Keluar',
+        cancelButtonText: 'Batal'
+      }).then(res => {
+        if (res.isConfirmed) {
+          sessionStorage.removeItem("presensiAdminUser");
+          location.reload();
+        }
+      });
     }
 
     function muatSemuaData() {
       fetch(`${WEB_APP_URL}?action=getAdminPresensiData`)
         .then(res => res.json())
         .then(res => {
-          dataSiswa = res.siswa || [];
-          dataGuru  = res.guru || [];
-          dataAdmin = res.admin || [];
+          dataSiswa          = res.siswa || [];
+          dataGuru           = res.guru || [];
+          dataAdmin          = res.admin || [];
+          dataOperator       = res.operator || [];
+          dataJadwalOperator = res.jadwalOperator || [];
 
           const selKelas = document.getElementById('filterKelasSiswa');
           const curVal = selKelas.value;
@@ -515,6 +636,7 @@
 
           filterTabelSiswa();
           renderGuru(dataGuru);
+          filterTabelJadwalOperator();
           renderAdmin(dataAdmin);
         });
     }
@@ -638,6 +760,179 @@
       }, 'btnSimpanGuru', modGuru);
     });
 
+    // =========================================================================
+    // 2B. MANAJEMEN JADWAL OPERATOR PRESENSI HARIAN
+    // =========================================================================
+    function formatTanggalIndo(tglStr) {
+      if (!tglStr) return '-';
+      const p = tglStr.split('-');
+      if (p.length !== 3) return tglStr;
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      return d.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function filterTabelJadwalOperator() {
+      const fTgl = document.getElementById('filterTanggalJadwal').value;
+      const fTipe = document.getElementById('filterTipeJadwal').value;
+      const filtered = dataJadwalOperator.filter(j =>
+        (!fTgl || j.tanggal === fTgl) &&
+        (!fTipe || j.tipe === fTipe)
+      );
+      renderJadwalOperator(filtered);
+    }
+
+    function resetFilterJadwal() {
+      document.getElementById('filterTanggalJadwal').value = "";
+      document.getElementById('filterTipeJadwal').value = "";
+      filterTabelJadwalOperator();
+    }
+
+    function renderJadwalOperator(list) {
+      const tbody = document.getElementById('tbodyJadwalOperator');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada jadwal operator presensi pada filter ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((j, i) => {
+        const badgeTipe = j.tipe === 'siswa'
+          ? '<span class="badge bg-primary">Presensi Siswa</span>'
+          : '<span class="badge bg-success">Presensi Guru</span>';
+
+        return `<tr>
+          <td class="text-center">${i + 1}</td>
+          <td class="text-center fw-semibold">${formatTanggalIndo(j.tanggal)}<br><small class="text-muted">${j.tanggal}</small></td>
+          <td class="text-center">${badgeTipe}</td>
+          <td class="text-center fw-bold text-primary">${j.username}</td>
+          <td class="fw-semibold">${j.nama}</td>
+          <td class="text-center text-nowrap">
+            <button class="btn btn-sm btn-warning" title="Edit Jadwal" onclick="editJadwalOperator(${j.rowIndex})"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-danger" title="Hapus Jadwal" onclick="hapusData('hapusJadwalOperator', ${j.rowIndex}, 'Jadwal ${j.nama.replace(/'/g, "\\'")} (${j.tanggal})')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function onChangeTipeJadwal() {
+      const tipe = document.getElementById('jadwalTipe').value;
+      const infoBox = document.getElementById('infoAturanJadwal');
+      const isEdit = !!document.getElementById('jadwalRowIndex').value;
+
+      if (tipe === 'siswa') {
+        infoBox.className = 'alert alert-info py-2 px-3 small mb-3';
+        infoBox.innerHTML = isEdit
+          ? '<i class="fa-solid fa-circle-info me-1"></i> <b>Mode Edit:</b> Pilih operator pengganti untuk jadwal ini.'
+          : '<i class="fa-solid fa-circle-info me-1"></i> <b>Presensi Siswa:</b> Anda dapat mencentang <b>lebih dari 1 operator/guru</b> untuk bertugas pada tanggal ini.';
+      } else {
+        infoBox.className = 'alert alert-warning py-2 px-3 small mb-3';
+        infoBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i> <b>Presensi Guru:</b> Hanya diperbolehkan <b>1 operator</b> pada setiap harinya.';
+        if (selectedOperatorUsernames.length > 1) {
+          selectedOperatorUsernames = [selectedOperatorUsernames[0]];
+        }
+      }
+      renderChecklistOperatorModal();
+    }
+
+    function renderChecklistOperatorModal() {
+      const container = document.getElementById('boxChecklistOperator');
+      const keyword = (document.getElementById('cariChecklistOp').value || '').toLowerCase();
+      const tipe = document.getElementById('jadwalTipe').value;
+      const isEdit = !!document.getElementById('jadwalRowIndex').value;
+      const inputType = (tipe === 'guru' || isEdit) ? 'radio' : 'checkbox';
+
+      if (!dataOperator || dataOperator.length === 0) {
+        container.innerHTML = '<div class="text-center text-danger py-3">Belum ada akun operator terdaftar. Operator/guru dapat mendaftar via Sign Up di halaman scanner.</div>';
+        return;
+      }
+
+      const listFiltered = dataOperator.filter(op =>
+        op.nama.toLowerCase().includes(keyword) ||
+        op.username.toLowerCase().includes(keyword) ||
+        (op.jabatan || '').toLowerCase().includes(keyword)
+      );
+
+      if (listFiltered.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted py-3">Operator tidak ditemukan.</div>';
+        return;
+      }
+
+      container.innerHTML = listFiltered.map(op => {
+        const isChecked = selectedOperatorUsernames.includes(op.username);
+        return `
+          <label class="d-flex align-items-center justify-content-between bg-white border rounded px-2 py-2 mb-1" style="cursor:pointer;">
+            <div class="d-flex align-items-center gap-2 text-truncate">
+              <input type="${inputType}" name="pilihOpJadwal" class="form-check-input m-0" value="${op.username}" ${isChecked ? 'checked' : ''} onchange="togglePilihOpJadwal('${op.username}', this.checked)">
+              <div class="text-truncate">
+                <div class="fw-bold text-dark text-truncate">${op.nama}</div>
+                <small class="text-muted">${op.jabatan || 'Operator'}</small>
+              </div>
+            </div>
+            <span class="badge bg-secondary ms-2">${op.username}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function togglePilihOpJadwal(username, checked) {
+      const tipe = document.getElementById('jadwalTipe').value;
+      const isEdit = !!document.getElementById('jadwalRowIndex').value;
+
+      if (tipe === 'guru' || isEdit) {
+        selectedOperatorUsernames = checked ? [username] : [];
+      } else {
+        if (checked) {
+          if (!selectedOperatorUsernames.includes(username)) selectedOperatorUsernames.push(username);
+        } else {
+          selectedOperatorUsernames = selectedOperatorUsernames.filter(u => u !== username);
+        }
+      }
+    }
+
+    function bukaModalJadwalOperator() {
+      document.getElementById('judulModalJadwalOp').innerHTML = '<i class="fa-solid fa-calendar-plus me-2"></i> Atur Jadwal Operator Presensi';
+      document.getElementById('jadwalRowIndex').value = "";
+      document.getElementById('jadwalTanggal').valueAsDate = new Date();
+      document.getElementById('jadwalTipe').value = "siswa";
+      document.getElementById('cariChecklistOp').value = "";
+      selectedOperatorUsernames = [];
+      onChangeTipeJadwal();
+      modJadwalOperator.show();
+    }
+
+    function editJadwalOperator(rIdx) {
+      const j = dataJadwalOperator.find(x => x.rowIndex === rIdx);
+      if (!j) return;
+      document.getElementById('judulModalJadwalOp').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i> Edit Jadwal Operator';
+      document.getElementById('jadwalRowIndex').value = j.rowIndex;
+      document.getElementById('jadwalTanggal').value = j.tanggal;
+      document.getElementById('jadwalTipe').value = j.tipe;
+      document.getElementById('cariChecklistOp').value = "";
+      selectedOperatorUsernames = [j.username];
+      onChangeTipeJadwal();
+      modJadwalOperator.show();
+    }
+
+    document.getElementById('formJadwalOperator').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (selectedOperatorUsernames.length === 0) {
+        Swal.fire({ icon: 'warning', title: 'Operator Belum Dipilih', text: 'Silakan pilih minimal 1 operator/guru!', confirmButtonColor: '#0d6efd' });
+        return;
+      }
+
+      const operatorsPayload = selectedOperatorUsernames.map(uname => {
+        const found = dataOperator.find(o => o.username === uname);
+        return { username: uname, nama: found ? found.nama : uname };
+      });
+
+      kirimPost({
+        action: "simpanJadwalOperator",
+        rowIndex: document.getElementById('jadwalRowIndex').value,
+        tanggal: document.getElementById('jadwalTanggal').value,
+        tipe: document.getElementById('jadwalTipe').value,
+        operators: operatorsPayload
+      }, 'btnSimpanJadwalOp', modJadwalOperator);
+    });
+
     // --- 3. RENDER & CRUD USER ADMIN ---
     function renderAdmin(list) {
       const tbody = document.getElementById('tbodyAdmin');
@@ -685,7 +980,7 @@
     });
 
     // =========================================================================
-    // CETAK KARTU TANDA SISWA & GURU KERTAS A4 (10 KARTU PER LEMBAR - HEADER 3 BARIS)
+    // CETAK KARTU TANDA SISWA & GURU KERTAS A4
     // =========================================================================
     function bukaModalCetakMassal(tipe) {
       modeCetakMassalAktif = tipe;
@@ -770,7 +1065,7 @@
 
       if (terpilih.length === 0) return;
 
-      const cardsPerPage = 10; // 2 kolom x 5 baris pada kertas A4
+      const cardsPerPage = 10;
       const totalPages = Math.ceil(terpilih.length / cardsPerPage);
       const isSiswa = (modeCetakMassalAktif === 'siswa');
       let sheetsHtml = '';
@@ -901,7 +1196,6 @@
       w.document.close();
     }
 
-    // --- CETAK KARTU QR SATUAN (1 LOGO SMK.PNG & HEADER 3 BARIS) ---
     function cetakKartuQR(judulKartu, kode, nama, subInfo) {
       const qr = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(kode)}`;
       const w = window.open('', '_blank');
@@ -946,11 +1240,11 @@
       w.document.close();
     }
 
-    // --- HELPER FETCH POST & DELETE ---
+    // --- HELPER FETCH POST & DELETE (SWEETALERT2) ---
     function kirimPost(payload, btnId, modalObj) {
       const btn = document.getElementById(btnId);
       const oldText = btn.innerHTML;
-      btn.disabled = true; btn.innerText = "Menyimpan...";
+      btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
 
       fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(payload) })
         .then(res => res.json())
@@ -958,27 +1252,44 @@
           btn.disabled = false; btn.innerHTML = oldText;
           if (res.success) {
             modalObj.hide();
+            Toast.fire({ icon: 'success', title: res.message || 'Data berhasil disimpan!' });
             muatSemuaData();
           } else {
-            alert(res.message);
+            Swal.fire({ icon: 'warning', title: 'Perhatian', text: res.message, confirmButtonColor: '#0d6efd' });
           }
         })
         .catch(() => {
           btn.disabled = false; btn.innerHTML = oldText;
-          alert("Terjadi kesalahan jaringan saat menyimpan data.");
+          Swal.fire({ icon: 'error', title: 'Kesalahan Jaringan', text: 'Terjadi kesalahan jaringan saat menyimpan data.', confirmButtonColor: '#0d6efd' });
         });
     }
 
     function hapusData(actionName, rowIndex, label) {
-      if (!confirm(`Yakin ingin menghapus "${label}"?`)) return;
-      fetch(WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: actionName, rowIndex: rowIndex })
-      })
-      .then(res => res.json())
-      .then(res => {
-        if (res.success) muatSemuaData();
-        else alert(res.message);
+      Swal.fire({
+        title: 'Hapus Data?',
+        text: `Yakin ingin menghapus "${label}"?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: actionName, rowIndex: rowIndex })
+        })
+        .then(res => res.json())
+        .then(res => {
+          if (res.success) {
+            Toast.fire({ icon: 'success', title: res.message || 'Data dihapus!' });
+            muatSemuaData();
+          } else {
+            Swal.fire({ icon: 'error', title: 'Gagal Menghapus', text: res.message, confirmButtonColor: '#0d6efd' });
+          }
+        });
       });
     }
   </script>
