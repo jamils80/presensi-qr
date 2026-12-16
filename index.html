@@ -13,7 +13,7 @@
       position: relative;
       overflow-x: hidden;
       background-color: #0b132b !important;
-      padding: 25px 12px;
+      padding: 68px 12px 25px 12px;
     }
     body::before {
       content: "";
@@ -35,6 +35,43 @@
       height: 100%;
       pointer-events: none;
       z-index: -1;
+    }
+    /* WIDGET PROFIL OPERATOR POJOK KANAN ATAS */
+    .operator-topbar {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 1040;
+    }
+    .operator-pill {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 50px;
+      padding: 6px 14px 6px 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .operator-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .operator-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
     .container {
       max-width: 540px;
@@ -75,6 +112,47 @@
   </style>
 </head>
 <body>
+
+  <!-- POJOK KANAN ATAS: PROFIL OPERATOR / GURU YANG AKTIF -->
+  <div class="operator-topbar">
+    <!-- Tampilan jika BELUM Login -->
+    <button type="button" id="btnLoginCorner" class="btn btn-light rounded-pill fw-bold shadow px-3 py-2 d-flex align-items-center gap-2" onclick="bukaModalAuthOperator('login')">
+      <i class="fa-solid fa-right-to-bracket text-primary"></i>
+      <span class="small">Login Operator</span>
+    </button>
+
+    <!-- Tampilan jika SUDAH Login -->
+    <div class="dropdown d-none" id="boxProfilOperator">
+      <div class="operator-pill dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="operator-avatar" id="opAvatarInitial">OP</div>
+        <div class="text-start lh-1">
+          <div class="fw-bold text-dark" style="font-size: 0.82rem; max-width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="opDisplayName">Operator</div>
+          <small class="text-success fw-semibold" style="font-size: 0.68rem;">
+            <i class="fa-solid fa-circle" style="font-size: 6px; vertical-align: middle;"></i> <span id="opDisplayJabatan">Petugas Aktif</span>
+          </small>
+        </div>
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" style="min-width: 240px;">
+        <li class="px-3 py-2 border-bottom mb-1">
+          <div class="fw-bold text-dark small" id="dropOpNama">Nama Operator</div>
+          <div class="text-muted" style="font-size: 0.75rem;">Username: <span class="fw-semibold text-primary" id="dropOpUser">-</span></div>
+          <div class="text-muted" style="font-size: 0.75rem;" id="dropOpJabatan">-</div>
+        </li>
+        <li>
+          <button class="dropdown-item rounded-3 py-2 small fw-semibold" type="button" onclick="bukaModalEditProfil()">
+            <i class="fa-solid fa-user-pen text-primary me-2"></i> Edit Profil & Password
+          </button>
+        </li>
+        <li><hr class="dropdown-divider my-1"></li>
+        <li>
+          <button class="dropdown-item rounded-3 py-2 small fw-semibold text-danger" type="button" onclick="logoutOperator()">
+            <i class="fa-solid fa-right-from-bracket me-2"></i> Keluar (Logout)
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
   <div class="container">
     <div class="card p-4 text-center">
       
@@ -96,35 +174,64 @@
         </div>
       </div>
 
-      <h4 class="mb-3 fw-bold text-primary">System Presensi QR Code</h4>
-      
-      <!-- Pilihan Kategori Presensi -->
-      <div class="mb-3 text-start">
-        <label class="form-label fw-bold">Tipe Presensi:</label>
-        <select id="tipePresensi" class="form-select" onchange="toggleFormGuru()">
-          <option value="siswa">Presensi Siswa</option>
-          <option value="guru">Presensi Guru</option>
-        </select>
+      <h4 class="mb-2 fw-bold text-primary">System Presensi QR Code</h4>
+
+      <!-- BANNER PERINGATAN JIKA OPERATOR BELUM LOGIN -->
+      <div id="alertWajibLogin" class="alert alert-warning border-warning rounded-4 py-3 px-3 text-center my-2">
+        <i class="fa-solid fa-user-lock fs-3 text-warning mb-2 d-block"></i>
+        <div class="fw-bold text-dark mb-1">Akses Pemindai Terkunci</div>
+        <p class="small text-muted mb-3">Silakan login atau daftar sebagai Operator / Guru petugas terlebih dahulu untuk memulai proses scan presensi.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-primary btn-sm fw-bold px-3 rounded-3" onclick="bukaModalAuthOperator('login')">
+            <i class="fa-solid fa-right-to-bracket me-1"></i> Login Operator
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-3 rounded-3" onclick="bukaModalAuthOperator('signup')">
+            <i class="fa-solid fa-user-plus me-1"></i> Sign Up Baru
+          </button>
+        </div>
       </div>
 
-      <!-- Pilihan Kegiatan Guru (Dinamis) -->
-      <div class="mb-3 text-start" id="boxKegiatanGuru" style="display: none;">
-        <label class="form-label fw-bold">Pilih Kegiatan Guru:</label>
-        <select id="kegiatanGuru" class="form-select">
-          <option value="Upacara">Upacara</option>
-          <option value="Rapat Dinas">Rapat Dinas</option>
-        </select>
-      </div>
+      <!-- AREA SCANNER AKTIF (MUNCUL SETELAH LOGIN) -->
+      <div id="scannerWorkspace" class="d-none">
+        <!-- Info Petugas Bertugas -->
+        <div class="bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded-3 px-3 py-2 mb-3 d-flex justify-content-between align-items-center text-start">
+          <div class="small">
+            <span class="text-muted">Pelaksana Scan:</span>
+            <strong class="text-primary d-block" id="badgePelaksanaScan">-</strong>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;" onclick="bukaModalEditProfil()">
+            <i class="fa-solid fa-pen"></i> Profil
+          </button>
+        </div>
 
-      <div class="mb-3 text-start">
-        <label class="form-label fw-bold">Pilih Kamera:</label>
-        <select id="cameraSelect" class="form-select" onchange="switchCamera(this.value)">
-          <option value="">Memuat Kamera...</option>
-        </select>
-      </div>
+        <!-- Pilihan Kategori Presensi -->
+        <div class="mb-3 text-start">
+          <label class="form-label fw-bold">Tipe Presensi:</label>
+          <select id="tipePresensi" class="form-select" onchange="toggleFormGuru()">
+            <option value="siswa">Presensi Siswa</option>
+            <option value="guru">Presensi Guru</option>
+          </select>
+        </div>
 
-      <div id="reader"></div>
-      <div id="result" class="mt-3 alert d-none" role="alert"></div>
+        <!-- Pilihan Kegiatan Guru (Dinamis) -->
+        <div class="mb-3 text-start" id="boxKegiatanGuru" style="display: none;">
+          <label class="form-label fw-bold">Pilih Kegiatan Guru:</label>
+          <select id="kegiatanGuru" class="form-select">
+            <option value="Upacara">Upacara</option>
+            <option value="Rapat Dinas">Rapat Dinas</option>
+          </select>
+        </div>
+
+        <div class="mb-3 text-start">
+          <label class="form-label fw-bold">Pilih Kamera:</label>
+          <select id="cameraSelect" class="form-select" onchange="switchCamera(this.value)">
+            <option value="">Memuat Kamera...</option>
+          </select>
+        </div>
+
+        <div id="reader"></div>
+        <div id="result" class="mt-3 alert d-none" role="alert"></div>
+      </div>
 
       <!-- Menu Laporan & Monitoring -->
       <hr class="my-4">
@@ -140,6 +247,131 @@
         <a href="admin.html" class="text-decoration-none small text-muted">
           <i class="fa-solid fa-user-shield me-1"></i> Login Panel Admin
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN & SIGN UP OPERATOR / GURU -->
+  <div class="modal fade" id="modalAuthOperator" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+        <div class="modal-header bg-primary text-white border-0 pb-2">
+          <div>
+            <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-id-badge me-2"></i> Portal Petugas Presensi</h5>
+            <small class="opacity-75">SMK Negeri 1 Purwoasri</small>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4 text-start">
+          <!-- Navigasi Tab Login / Sign Up -->
+          <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-3" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active fw-bold small" id="tabBtnLoginOp" data-bs-toggle="pill" data-bs-target="#paneLoginOp" type="button">
+                <i class="fa-solid fa-right-to-bracket me-1"></i> Login
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-bold small" id="tabBtnSignupOp" data-bs-toggle="pill" data-bs-target="#paneSignupOp" type="button">
+                <i class="fa-solid fa-user-plus me-1"></i> Sign Up (Daftar)
+              </button>
+            </li>
+          </ul>
+
+          <div id="authOpAlert" class="alert d-none small py-2"></div>
+
+          <div class="tab-content">
+            <!-- FORM LOGIN OPERATOR -->
+            <div class="tab-pane fade show active" id="paneLoginOp">
+              <form id="formLoginOperator">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Username</label>
+                  <input type="text" id="loginOpUser" class="form-control" placeholder="Masukkan username operator..." required>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label small fw-bold">Password</label>
+                  <input type="password" id="loginOpPass" class="form-control" placeholder="Masukkan password..." required>
+                </div>
+                <button type="submit" id="btnSubmitLoginOp" class="btn btn-primary w-100 fw-bold py-2 rounded-3">
+                  <i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & AKTIFKAN SCANNER
+                </button>
+              </form>
+            </div>
+
+            <!-- FORM SIGN UP OPERATOR -->
+            <div class="tab-pane fade" id="paneSignupOp">
+              <form id="formSignupOperator">
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Nama Lengkap & Gelar</label>
+                  <input type="text" id="signupOpNama" class="form-control" placeholder="Contoh: Drs. Ahmad Fauzi, M.Pd." required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">NIP / Jabatan Tugas</label>
+                  <input type="text" id="signupOpJabatan" class="form-control" placeholder="Contoh: Guru Piket / Waka Kesiswaan" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">Username Baru</label>
+                  <input type="text" id="signupOpUser" class="form-control" placeholder="Buat username tanpa spasi..." required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Password Baru</label>
+                  <input type="password" id="signupOpPass" class="form-control" placeholder="Minimal 4 karakter..." minlength="4" required>
+                </div>
+                <button type="submit" id="btnSubmitSignupOp" class="btn btn-success w-100 fw-bold py-2 rounded-3">
+                  <i class="fa-solid fa-user-check me-2"></i> DAFTAR & LANGSUNG MASUK
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PROFIL & UBAH PASSWORD OPERATOR -->
+  <div class="modal fade" id="modalEditProfilOperator" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-gear me-2"></i> Edit Profil & Password</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4 text-start">
+          <div id="profilOpAlert" class="alert d-none small py-2"></div>
+
+          <form id="formEditProfilOperator">
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Nama Lengkap & Gelar</label>
+              <input type="text" id="editOpNama" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">NIP / Jabatan</label>
+              <input type="text" id="editOpJabatan" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Username Login</label>
+              <input type="text" id="editOpUser" class="form-control" required>
+            </div>
+
+            <div class="border-top pt-3 mt-3">
+              <div class="fw-bold small text-primary mb-2"><i class="fa-solid fa-key me-1"></i> Ubah Password (Opsional)</div>
+              <div class="mb-2">
+                <label class="form-label small text-muted mb-1">Password Lama</label>
+                <input type="password" id="editOpOldPass" class="form-control form-control-sm" placeholder="Isi jika ingin mengganti password...">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small text-muted mb-1">Password Baru</label>
+                <input type="password" id="editOpNewPass" class="form-control form-control-sm" placeholder="Kosongkan jika password tetap...">
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary w-50 fw-semibold" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" id="btnSimpanProfilOp" class="btn btn-primary w-50 fw-bold">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -284,17 +516,23 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxHhTfb4ENIEkA_QJEiT8dhYLeysGrXxZw7yH--oE1-PZ0vnmMm1vVpT1jcd3toRbwN/exec";
+    const OPERATOR_STORAGE_KEY = "presensiOperatorAktif";
 
-    let html5QrCode;
+    let html5QrCode = null;
     let isProcessing = false;
     let countdownInterval = null;
     let modalLaporanGuruElement = null;
     let modalMonSiswa = null;
+    let modalAuthOp = null;
+    let modalEditProfilOp = null;
     let dataMonitoringAktif = null;
+    let currentOperator = null;
 
     document.addEventListener("DOMContentLoaded", function () {
       modalLaporanGuruElement = new bootstrap.Modal(document.getElementById('modalLaporanGuru'));
       modalMonSiswa = new bootstrap.Modal(document.getElementById('modalMonitoringSiswa'));
+      modalAuthOp = new bootstrap.Modal(document.getElementById('modalAuthOperator'));
+      modalEditProfilOp = new bootstrap.Modal(document.getElementById('modalEditProfilOperator'));
 
       const now = new Date();
       document.getElementById('filterBulanGuru').value = now.getMonth() + 1;
@@ -304,8 +542,228 @@
       for (let y = currentYear - 2; y <= currentYear + 1; y++) {
         selectTahun.innerHTML += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`;
       }
+
+      // Cek sesi login operator yang tersimpan
+      const savedOp = localStorage.getItem(OPERATOR_STORAGE_KEY);
+      if (savedOp) {
+        try {
+          setOperatorAktif(JSON.parse(savedOp), true);
+        } catch (e) {
+          localStorage.removeItem(OPERATOR_STORAGE_KEY);
+          bukaModalAuthOperator('login');
+        }
+      } else {
+        bukaModalAuthOperator('login');
+      }
     });
 
+    // =========================================================================
+    // MANAJEMEN SESI LOGIN, SIGN UP & EDIT PROFIL OPERATOR / GURU
+    // =========================================================================
+    function bukaModalAuthOperator(tabMode) {
+      const alertEl = document.getElementById('authOpAlert');
+      alertEl.classList.add('d-none');
+
+      if (tabMode === 'signup') {
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnSignupOp')).show();
+      } else {
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnLoginOp')).show();
+      }
+      modalAuthOp.show();
+    }
+
+    function setOperatorAktif(opData, startCam) {
+      currentOperator = opData;
+      localStorage.setItem(OPERATOR_STORAGE_KEY, JSON.stringify(opData));
+
+      // Update UI pojok kanan atas
+      document.getElementById('btnLoginCorner').classList.add('d-none');
+      document.getElementById('boxProfilOperator').classList.remove('d-none');
+
+      const inisial = (opData.nama || "OP").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+      document.getElementById('opAvatarInitial').innerText = inisial || "OP";
+      document.getElementById('opDisplayName').innerText = opData.nama;
+      document.getElementById('opDisplayJabatan').innerText = opData.jabatan || "Petugas Aktif";
+
+      document.getElementById('dropOpNama').innerText = opData.nama;
+      document.getElementById('dropOpUser').innerText = opData.username;
+      document.getElementById('dropOpJabatan').innerText = opData.jabatan || "Guru / Operator";
+
+      // Aktifkan workspace pemindai
+      document.getElementById('alertWajibLogin').classList.add('d-none');
+      document.getElementById('scannerWorkspace').classList.remove('d-none');
+      document.getElementById('badgePelaksanaScan').innerText = `${opData.nama} (${opData.username})`;
+
+      if (startCam && (!html5QrCode || !html5QrCode.isScanning)) {
+        initCamera();
+      }
+    }
+
+    function logoutOperator() {
+      if (!confirm("Keluar dari akun operator ini? Pemindai QR akan dikunci sampai operator berikutnya login.")) return;
+
+      localStorage.removeItem(OPERATOR_STORAGE_KEY);
+      currentOperator = null;
+
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.stop().catch(() => {});
+      }
+
+      document.getElementById('boxProfilOperator').classList.add('d-none');
+      document.getElementById('btnLoginCorner').classList.remove('d-none');
+      document.getElementById('scannerWorkspace').classList.add('d-none');
+      document.getElementById('alertWajibLogin').classList.remove('d-none');
+      bukaModalAuthOperator('login');
+    }
+
+    // Submit Login Operator
+    document.getElementById('formLoginOperator').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitLoginOp');
+      const alertEl = document.getElementById('authOpAlert');
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+      alertEl.classList.add('d-none');
+
+      const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
+      fetch(cleanUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "loginOperatorPresensi",
+          username: document.getElementById('loginOpUser').value,
+          password: document.getElementById('loginOpPass').value
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & AKTIFKAN SCANNER';
+        if (res.success && res.operator) {
+          document.getElementById('formLoginOperator').reset();
+          modalAuthOp.hide();
+          setOperatorAktif(res.operator, true);
+        } else {
+          alertEl.className = 'alert alert-danger small py-2';
+          alertEl.innerText = res.message || "Login gagal!";
+          alertEl.classList.remove('d-none');
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & AKTIFKAN SCANNER';
+        alertEl.className = 'alert alert-danger small py-2';
+        alertEl.innerText = "Gagal terhubung ke server Apps Script!";
+        alertEl.classList.remove('d-none');
+      });
+    });
+
+    // Submit Sign Up Operator
+    document.getElementById('formSignupOperator').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitSignupOp');
+      const alertEl = document.getElementById('authOpAlert');
+      btn.disabled = true;
+      btn.innerText = "Mendaftarkan akun...";
+      alertEl.classList.add('d-none');
+
+      const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
+      fetch(cleanUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "signupOperatorPresensi",
+          nama: document.getElementById('signupOpNama').value,
+          jabatan: document.getElementById('signupOpJabatan').value,
+          username: document.getElementById('signupOpUser').value,
+          password: document.getElementById('signupOpPass').value
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-user-check me-2"></i> DAFTAR & LANGSUNG MASUK';
+        if (res.success && res.operator) {
+          document.getElementById('formSignupOperator').reset();
+          modalAuthOp.hide();
+          setOperatorAktif(res.operator, true);
+        } else {
+          alertEl.className = 'alert alert-danger small py-2';
+          alertEl.innerText = res.message || "Pendaftaran gagal!";
+          alertEl.classList.remove('d-none');
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-user-check me-2"></i> DAFTAR & LANGSUNG MASUK';
+        alertEl.className = 'alert alert-danger small py-2';
+        alertEl.innerText = "Gagal terhubung ke server Apps Script!";
+        alertEl.classList.remove('d-none');
+      });
+    });
+
+    // Buka Modal Edit Profil & Ubah Password
+    function bukaModalEditProfil() {
+      if (!currentOperator) return;
+      document.getElementById('profilOpAlert').classList.add('d-none');
+      document.getElementById('editOpNama').value = currentOperator.nama || "";
+      document.getElementById('editOpJabatan').value = currentOperator.jabatan || "";
+      document.getElementById('editOpUser').value = currentOperator.username || "";
+      document.getElementById('editOpOldPass').value = "";
+      document.getElementById('editOpNewPass').value = "";
+      modalEditProfilOp.show();
+    }
+
+    // Submit Edit Profil & Ubah Password
+    document.getElementById('formEditProfilOperator').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!currentOperator) return;
+
+      const btn = document.getElementById('btnSimpanProfilOp');
+      const alertEl = document.getElementById('profilOpAlert');
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      alertEl.classList.add('d-none');
+
+      const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
+      fetch(cleanUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "updateProfilOperatorPresensi",
+          oldUsername: currentOperator.username,
+          username: document.getElementById('editOpUser').value,
+          nama: document.getElementById('editOpNama').value,
+          jabatan: document.getElementById('editOpJabatan').value,
+          oldPassword: document.getElementById('editOpOldPass').value,
+          newPassword: document.getElementById('editOpNewPass').value
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk me-1"></i> Simpan Perubahan';
+        if (res.success && res.operator) {
+          setOperatorAktif(res.operator, false);
+          alertEl.className = 'alert alert-success small py-2';
+          alertEl.innerText = res.message;
+          alertEl.classList.remove('d-none');
+          setTimeout(() => modalEditProfilOp.hide(), 1100);
+        } else {
+          alertEl.className = 'alert alert-danger small py-2';
+          alertEl.innerText = res.message || "Gagal memperbarui profil.";
+          alertEl.classList.remove('d-none');
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk me-1"></i> Simpan Perubahan';
+        alertEl.className = 'alert alert-danger small py-2';
+        alertEl.innerText = "Gagal terhubung ke server Apps Script!";
+        alertEl.classList.remove('d-none');
+      });
+    });
+
+    // =========================================================================
+    // LOGIKA PEMINDAI QR CODE
+    // =========================================================================
     function toggleFormGuru() {
       const tipe = document.getElementById('tipePresensi').value;
       const boxKegiatan = document.getElementById('boxKegiatanGuru');
@@ -344,6 +802,10 @@
     }
 
     function onScanSuccess(decodedText) {
+      if (!currentOperator) {
+        bukaModalAuthOperator('login');
+        return;
+      }
       if (isProcessing) return;
       isProcessing = true;
 
@@ -364,15 +826,22 @@
       `;
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
-      const targetGithubUrl = "https://jamils80.github.io/presensi-qr/";
       const tipe = document.getElementById('tipePresensi').value;
+      const operatorLabel = `${currentOperator.nama} (${currentOperator.username})`;
       let requestUrl = "";
 
       if (tipe === 'guru') {
         const kegiatan = document.getElementById('kegiatanGuru').value;
-        requestUrl = cleanUrl + '?nip=' + encodeURIComponent(decodedText) + '&tipe=guru&kegiatan=' + encodeURIComponent(kegiatan) + '&redirect_url=' + encodeURIComponent(targetGithubUrl);
+        requestUrl = cleanUrl
+          + '?nip=' + encodeURIComponent(decodedText)
+          + '&tipe=guru'
+          + '&kegiatan=' + encodeURIComponent(kegiatan)
+          + '&operator=' + encodeURIComponent(operatorLabel);
       } else {
-        requestUrl = cleanUrl + '?nis=' + encodeURIComponent(decodedText) + '&tipe=siswa&redirect_url=' + encodeURIComponent(targetGithubUrl);
+        requestUrl = cleanUrl
+          + '?nis=' + encodeURIComponent(decodedText)
+          + '&tipe=siswa'
+          + '&operator=' + encodeURIComponent(operatorLabel);
       }
 
       fetch(requestUrl)
@@ -386,7 +855,6 @@
             isSuccess = !!json.success;
             pesanHtml = json.message || "Data presensi berhasil diproses.";
           } catch (e) {
-            // Ekstrak isi pesan dari respon HTML doGet Apps Script
             const doc = new DOMParser().parseFromString(responseText, 'text/html');
             const alertBox = doc.querySelector('.alert');
             isSuccess = responseText.indexOf('Presensi Berhasil!') !== -1;
@@ -409,7 +877,6 @@
             <div class="small mt-1">${pesanHtml}</div>
           `;
 
-          // Otomatis kembali siap memindai QR berikutnya setelah 3 detik
           let detik = 3;
           countdownInterval = setInterval(() => {
             detik--;
@@ -433,7 +900,9 @@
     }
 
     function initCamera() {
-      html5QrCode = new Html5Qrcode("reader");
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode("reader");
+      }
       const select = document.getElementById('cameraSelect');
 
       Html5Qrcode.getCameras().then(cameras => {
@@ -480,7 +949,9 @@
       if (cameraId) startCamera(cameraId);
     }
 
-    // --- LOGIKA MONITORING & CETAK PRESENSI SISWA ---
+    // =========================================================================
+    // LOGIKA MONITORING & CETAK PRESENSI SISWA
+    // =========================================================================
     function bukaModalMonitoringSiswa() {
       const now = new Date();
       document.getElementById('monTanggal').valueAsDate = now;
@@ -728,7 +1199,7 @@
       printWin.document.close();
     }
 
-    // --- LOGIKA CETAK LAPORAN GURU REVISI ---
+    // --- LOGIKA CETAK LAPORAN GURU ---
     function openModalLaporanGuru() {
       modalLaporanGuruElement.show();
     }
@@ -870,10 +1341,6 @@
       `);
       printWindow.document.close();
     }
-
-    window.onload = function() {
-      initCamera();
-    };
   </script>
 
   <!-- SCRIPT PARTIKEL KUNANG-KUNANG -->
