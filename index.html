@@ -7,6 +7,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <!-- LIBRARY SWEETALERT2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body {
       min-height: 100vh;
@@ -108,6 +110,10 @@
     @keyframes popAlert {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    /* Pastikan popup SweetAlert selalu berada di atas modal Bootstrap */
+    .swal2-container {
+      z-index: 2000 !important;
     }
   </style>
 </head>
@@ -277,8 +283,6 @@
             </li>
           </ul>
 
-          <div id="authOpAlert" class="alert d-none small py-2"></div>
-
           <div class="tab-content">
             <!-- FORM LOGIN OPERATOR -->
             <div class="tab-pane fade show active" id="paneLoginOp">
@@ -336,8 +340,6 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4 text-start">
-          <div id="profilOpAlert" class="alert d-none small py-2"></div>
-
           <form id="formEditProfilOperator">
             <div class="mb-2">
               <label class="form-label small fw-bold">Nama Lengkap & Gelar</label>
@@ -528,6 +530,15 @@
     let dataMonitoringAktif = null;
     let currentOperator = null;
 
+    // Konfigurasi Toast SweetAlert2 standar
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-start',
+      showConfirmButton: false,
+      timer: 2600,
+      timerProgressBar: true
+    });
+
     document.addEventListener("DOMContentLoaded", function () {
       modalLaporanGuruElement = new bootstrap.Modal(document.getElementById('modalLaporanGuru'));
       modalMonSiswa = new bootstrap.Modal(document.getElementById('modalMonitoringSiswa'));
@@ -558,12 +569,9 @@
     });
 
     // =========================================================================
-    // MANAJEMEN SESI LOGIN, SIGN UP & EDIT PROFIL OPERATOR / GURU
+    // MANAJEMEN SESI LOGIN, SIGN UP & EDIT PROFIL OPERATOR / GURU (SWEETALERT2)
     // =========================================================================
     function bukaModalAuthOperator(tabMode) {
-      const alertEl = document.getElementById('authOpAlert');
-      alertEl.classList.add('d-none');
-
       if (tabMode === 'signup') {
         bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnSignupOp')).show();
       } else {
@@ -600,30 +608,46 @@
     }
 
     function logoutOperator() {
-      if (!confirm("Keluar dari akun operator ini? Pemindai QR akan dikunci sampai operator berikutnya login.")) return;
+      Swal.fire({
+        title: 'Keluar dari Akun Operator?',
+        text: 'Pemindai QR akan dikunci sampai operator berikutnya login.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="fa-solid fa-right-from-bracket me-1"></i> Ya, Keluar',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+      }).then((result) => {
+        if (!result.isConfirmed) return;
 
-      localStorage.removeItem(OPERATOR_STORAGE_KEY);
-      currentOperator = null;
+        localStorage.removeItem(OPERATOR_STORAGE_KEY);
+        currentOperator = null;
 
-      if (html5QrCode && html5QrCode.isScanning) {
-        html5QrCode.stop().catch(() => {});
-      }
+        if (html5QrCode && html5QrCode.isScanning) {
+          html5QrCode.stop().catch(() => {});
+        }
 
-      document.getElementById('boxProfilOperator').classList.add('d-none');
-      document.getElementById('btnLoginCorner').classList.remove('d-none');
-      document.getElementById('scannerWorkspace').classList.add('d-none');
-      document.getElementById('alertWajibLogin').classList.remove('d-none');
-      bukaModalAuthOperator('login');
+        document.getElementById('boxProfilOperator').classList.add('d-none');
+        document.getElementById('btnLoginCorner').classList.remove('d-none');
+        document.getElementById('scannerWorkspace').classList.add('d-none');
+        document.getElementById('alertWajibLogin').classList.remove('d-none');
+
+        Toast.fire({
+          icon: 'info',
+          title: 'Anda telah keluar dari sesi operator.'
+        });
+
+        bukaModalAuthOperator('login');
+      });
     }
 
     // Submit Login Operator
     document.getElementById('formLoginOperator').addEventListener('submit', function(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmitLoginOp');
-      const alertEl = document.getElementById('authOpAlert');
       btn.disabled = true;
-      btn.innerText = "Memverifikasi...";
-      alertEl.classList.add('d-none');
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memverifikasi...';
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       fetch(cleanUrl, {
@@ -642,18 +666,28 @@
           document.getElementById('formLoginOperator').reset();
           modalAuthOp.hide();
           setOperatorAktif(res.operator, true);
+          Toast.fire({
+            icon: 'success',
+            title: `Selamat bertugas, ${res.operator.nama}!`
+          });
         } else {
-          alertEl.className = 'alert alert-danger small py-2';
-          alertEl.innerText = res.message || "Login gagal!";
-          alertEl.classList.remove('d-none');
+          Swal.fire({
+            icon: 'error',
+            title: 'Login Gagal',
+            text: res.message || 'Username atau Password salah!',
+            confirmButtonColor: '#0d6efd'
+          });
         }
       })
       .catch(() => {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & AKTIFKAN SCANNER';
-        alertEl.className = 'alert alert-danger small py-2';
-        alertEl.innerText = "Gagal terhubung ke server Apps Script!";
-        alertEl.classList.remove('d-none');
+        Swal.fire({
+          icon: 'error',
+          title: 'Koneksi Gagal',
+          text: 'Gagal terhubung ke server Apps Script!',
+          confirmButtonColor: '#0d6efd'
+        });
       });
     });
 
@@ -661,10 +695,8 @@
     document.getElementById('formSignupOperator').addEventListener('submit', function(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmitSignupOp');
-      const alertEl = document.getElementById('authOpAlert');
       btn.disabled = true;
-      btn.innerText = "Mendaftarkan akun...";
-      alertEl.classList.add('d-none');
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mendaftarkan akun...';
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       fetch(cleanUrl, {
@@ -685,25 +717,37 @@
           document.getElementById('formSignupOperator').reset();
           modalAuthOp.hide();
           setOperatorAktif(res.operator, true);
+          Swal.fire({
+            icon: 'success',
+            title: 'Pendaftaran Berhasil!',
+            text: res.message || `Selamat bertugas, ${res.operator.nama}!`,
+            timer: 2000,
+            showConfirmButton: false
+          });
         } else {
-          alertEl.className = 'alert alert-danger small py-2';
-          alertEl.innerText = res.message || "Pendaftaran gagal!";
-          alertEl.classList.remove('d-none');
+          Swal.fire({
+            icon: 'warning',
+            title: 'Pendaftaran Ditolak',
+            text: res.message || 'Pendaftaran gagal!',
+            confirmButtonColor: '#0d6efd'
+          });
         }
       })
       .catch(() => {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-user-check me-2"></i> DAFTAR & LANGSUNG MASUK';
-        alertEl.className = 'alert alert-danger small py-2';
-        alertEl.innerText = "Gagal terhubung ke server Apps Script!";
-        alertEl.classList.remove('d-none');
+        Swal.fire({
+          icon: 'error',
+          title: 'Koneksi Gagal',
+          text: 'Gagal terhubung ke server Apps Script!',
+          confirmButtonColor: '#0d6efd'
+        });
       });
     });
 
     // Buka Modal Edit Profil & Ubah Password
     function bukaModalEditProfil() {
       if (!currentOperator) return;
-      document.getElementById('profilOpAlert').classList.add('d-none');
       document.getElementById('editOpNama').value = currentOperator.nama || "";
       document.getElementById('editOpJabatan').value = currentOperator.jabatan || "";
       document.getElementById('editOpUser').value = currentOperator.username || "";
@@ -718,10 +762,8 @@
       if (!currentOperator) return;
 
       const btn = document.getElementById('btnSimpanProfilOp');
-      const alertEl = document.getElementById('profilOpAlert');
       btn.disabled = true;
-      btn.innerText = "Menyimpan...";
-      alertEl.classList.add('d-none');
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       fetch(cleanUrl, {
@@ -742,22 +784,32 @@
         btn.innerHTML = '<i class="fa-solid fa-floppy-disk me-1"></i> Simpan Perubahan';
         if (res.success && res.operator) {
           setOperatorAktif(res.operator, false);
-          alertEl.className = 'alert alert-success small py-2';
-          alertEl.innerText = res.message;
-          alertEl.classList.remove('d-none');
-          setTimeout(() => modalEditProfilOp.hide(), 1100);
+          modalEditProfilOp.hide();
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Disimpan!',
+            text: res.message,
+            timer: 1800,
+            showConfirmButton: false
+          });
         } else {
-          alertEl.className = 'alert alert-danger small py-2';
-          alertEl.innerText = res.message || "Gagal memperbarui profil.";
-          alertEl.classList.remove('d-none');
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal Memperbarui Profil',
+            text: res.message || 'Periksa kembali data yang dimasukkan.',
+            confirmButtonColor: '#0d6efd'
+          });
         }
       })
       .catch(() => {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-floppy-disk me-1"></i> Simpan Perubahan';
-        alertEl.className = 'alert alert-danger small py-2';
-        alertEl.innerText = "Gagal terhubung ke server Apps Script!";
-        alertEl.classList.remove('d-none');
+        Swal.fire({
+          icon: 'error',
+          title: 'Koneksi Gagal',
+          text: 'Gagal terhubung ke server Apps Script!',
+          confirmButtonColor: '#0d6efd'
+        });
       });
     });
 
@@ -950,7 +1002,7 @@
     }
 
     // =========================================================================
-    // LOGIKA MONITORING & CETAK PRESENSI SISWA
+    // LOGIKA MONITORING & CETAK PRESENSI SISWA (SWEETALERT2)
     // =========================================================================
     function bukaModalMonitoringSiswa() {
       const now = new Date();
@@ -994,13 +1046,18 @@
       const thn = document.getElementById('monTahun').value;
 
       if (!kelas) {
-        alert("Silakan pilih kelas terlebih dahulu!");
+        Swal.fire({
+          icon: 'warning',
+          title: 'Kelas Belum Dipilih',
+          text: 'Silakan pilih kelas terlebih dahulu!',
+          confirmButtonColor: '#0d6efd'
+        });
         return;
       }
 
       const tbody = document.getElementById('tbodyMonitoring');
       const thead = document.getElementById('theadMonitoring');
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3">Memuat data presensi...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Memuat data presensi...</td></tr>';
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       let queryUrl = `${cleanUrl}?action=getLaporanSiswaKelas&kelas=${encodeURIComponent(kelas)}`;
@@ -1084,7 +1141,13 @@
           tbody.innerHTML = html;
         })
         .catch(() => {
-          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Gagal memuat data! Pastikan Apps Script sudah di-deploy versi terbaru.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Gagal memuat data dari server!</td></tr>';
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal Memuat Data',
+            text: 'Pastikan deployment Apps Script sudah versi terbaru.',
+            confirmButtonColor: '#0d6efd'
+          });
         });
     }
 
@@ -1199,7 +1262,7 @@
       printWin.document.close();
     }
 
-    // --- LOGIKA CETAK LAPORAN GURU ---
+    // --- LOGIKA CETAK LAPORAN GURU (SWEETALERT2) ---
     function openModalLaporanGuru() {
       modalLaporanGuruElement.show();
     }
@@ -1210,10 +1273,18 @@
       const bulanTeks = document.getElementById('filterBulanGuru').options[document.getElementById('filterBulanGuru').selectedIndex].text;
       const tahun = document.getElementById('filterTahunGuru').value;
 
+      Swal.fire({
+        title: 'Mengambil Data Laporan...',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       fetch(`${cleanUrl}?action=getLaporanGuru&kegiatan=${encodeURIComponent(kegiatan)}&bulan=${bulan}&tahun=${tahun}`)
         .then(res => res.json())
         .then(resData => {
+          Swal.close();
           modalLaporanGuruElement.hide();
           
           let dataList = Array.isArray(resData) ? resData : (resData.list || []);
@@ -1222,13 +1293,23 @@
           generatePrintViewGuru(dataList, kepsekInfo, kegiatan, bulanTeks, tahun);
         })
         .catch(() => {
-          alert("Gagal memuat data laporan dari server! Pastikan deployment Apps Script sudah versi terbaru.");
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal Memuat Laporan',
+            text: 'Gagal terhubung ke server! Pastikan deployment Apps Script sudah versi terbaru.',
+            confirmButtonColor: '#0d6efd'
+          });
         });
     }
 
     function generatePrintViewGuru(data, kepsek, kegiatan, bulanTeks, tahun) {
       if (!data || data.length === 0) {
-        alert(`Tidak ada data presensi ${kegiatan} pada periode ${bulanTeks} ${tahun}`);
+        Swal.fire({
+          icon: 'info',
+          title: 'Data Kosong',
+          text: `Tidak ada data presensi ${kegiatan} pada periode ${bulanTeks} ${tahun}.`,
+          confirmButtonColor: '#0d6efd'
+        });
         return;
       }
 
