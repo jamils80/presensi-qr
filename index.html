@@ -118,7 +118,7 @@
 
   <!-- POJOK KANAN ATAS: PROFIL OPERATOR / GURU YANG AKTIF -->
   <div class="operator-topbar">
-    <button type="button" id="btnLoginCorner" class="btn btn-light rounded-pill fw-bold shadow px-3 py-2 d-flex align-items-center gap-2" onclick="bukaModalAuthOperator('login')">
+    <button type="button" id="btnLoginCorner" class="btn btn-light rounded-pill fw-bold shadow px-3 py-2 d-flex align-items-center gap-2" onclick="bukaModalAuthOperator()">
       <i class="fa-solid fa-right-to-bracket text-primary"></i>
       <span class="small">Login Operator</span>
     </button>
@@ -128,19 +128,19 @@
         <div class="operator-avatar" id="opAvatarInitial">OP</div>
         <div class="text-start lh-1">
           <div class="fw-bold text-dark" style="font-size: 0.82rem; max-width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="opDisplayName">Operator</div>
-          <small class="text-success fw-semibold" style="font-size: 0.68rem;" id="opStatusBadgeTop">
+          <small class="text-success fw-semibold" style="font-size: 0.68rem;">
             <i class="fa-solid fa-circle" style="font-size: 6px; vertical-align: middle;"></i> <span id="opDisplayJabatan">Petugas Aktif</span>
           </small>
         </div>
       </div>
-      <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" style="min-width: 245px;">
+      <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2" style="min-width: 255px;">
         <li class="px-3 py-2 border-bottom mb-1">
           <div class="fw-bold text-dark small" id="dropOpNama">Nama Operator</div>
-          <div class="text-muted" style="font-size: 0.75rem;">Username: <span class="fw-semibold text-primary" id="dropOpUser">-</span></div>
+          <div class="text-muted" style="font-size: 0.75rem;">NIP / User: <span class="fw-semibold text-primary" id="dropOpUser">-</span></div>
           <div class="text-muted" style="font-size: 0.75rem;" id="dropOpJabatan">-</div>
           <div class="mt-1" id="dropOpJadwalBadge"></div>
         </li>
-        <li>
+        <li id="menuItemEditProfil">
           <button class="dropdown-item rounded-3 py-2 small fw-semibold" type="button" onclick="bukaModalEditProfil()">
             <i class="fa-solid fa-user-pen text-primary me-2"></i> Edit Profil & Password
           </button>
@@ -182,15 +182,12 @@
       <div id="alertWajibLogin" class="alert alert-warning border-warning rounded-4 py-3 px-3 text-center my-2">
         <i class="fa-solid fa-user-lock fs-3 text-warning mb-2 d-block"></i>
         <div class="fw-bold text-dark mb-1">Akses Pemindai Terkunci</div>
-        <p class="small text-muted mb-3">Silakan login atau daftar sebagai Operator / Guru petugas terlebih dahulu untuk memulai proses scan presensi.</p>
-        <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-primary btn-sm fw-bold px-3 rounded-3" onclick="bukaModalAuthOperator('login')">
-            <i class="fa-solid fa-right-to-bracket me-1"></i> Login Operator
-          </button>
-          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-3 rounded-3" onclick="bukaModalAuthOperator('signup')">
-            <i class="fa-solid fa-user-plus me-1"></i> Sign Up Baru
-          </button>
-        </div>
+        <p class="small text-muted mb-3">
+          Silakan login menggunakan <b>NIP Guru</b> (Password default: <code>123456</code>) atau akun <b>Super Admin</b> untuk memulai pemindaian presensi.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm fw-bold px-4 py-2 rounded-3" onclick="bukaModalAuthOperator()">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Login Operator / Guru
+        </button>
       </div>
 
       <!-- AREA WORKSPACE SETELAH LOGIN -->
@@ -203,7 +200,7 @@
             <div class="mt-1" id="badgeJadwalHariIniText"></div>
           </div>
           <div class="d-flex flex-column gap-1">
-            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;" onclick="bukaModalEditProfil()">
+            <button type="button" id="btnShortcutProfil" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;" onclick="bukaModalEditProfil()">
               <i class="fa-solid fa-pen"></i> Profil
             </button>
             <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="sinkronkanJadwalOperator(true)">
@@ -212,26 +209,33 @@
           </div>
         </div>
 
+        <!-- PENGINGAT GANTI PASSWORD DEFAULT 123456 -->
+        <div id="alertDefaultPass" class="alert alert-warning py-2 px-3 small text-start d-flex justify-content-between align-items-center d-none">
+          <span><i class="fa-solid fa-key me-1"></i> Anda masih memakai password default (<b>123456</b>).</span>
+          <button type="button" class="btn btn-warning btn-sm py-0 px-2 fw-bold" style="font-size:0.75rem;" onclick="bukaModalEditProfil()">Ganti</button>
+        </div>
+
         <!-- BANNER JIKA TIDAK ADA JADWAL PRESENSI HARI INI (HANYA BISA KELOLA PROFIL) -->
         <div id="alertTidakAdaJadwal" class="alert alert-danger border-danger rounded-4 py-3 px-3 text-center d-none">
           <i class="fa-solid fa-calendar-xmark fs-3 text-danger mb-2 d-block"></i>
           <div class="fw-bold text-dark mb-1" id="judulTidakAdaJadwal">Tidak Ada Jadwal Tugas Hari Ini</div>
           <p class="small text-muted mb-3" id="pesanTidakAdaJadwal">
-            Anda tidak terdaftar dalam jadwal operator presensi pada hari ini. Anda hanya dapat mengelola profil & password akun Anda di pojok kanan atas.
+            Anda tidak terdaftar dalam jadwal operator presensi pada hari ini. Anda hanya dapat mengelola profil & password akun Anda.
           </p>
           <button type="button" class="btn btn-outline-dark btn-sm fw-bold rounded-3" onclick="bukaModalEditProfil()">
             <i class="fa-solid fa-user-gear me-1"></i> Kelola Profil & Password
           </button>
         </div>
 
-        <!-- PANEL KAMERA SCANNER (AKTIF HANYA JIKA TERJADWAL HARI INI) -->
+        <!-- PANEL KAMERA SCANNER (AKTIF HANYA SESUAI HAK AKSES JADWAL HARI INI / SUPER ADMIN) -->
         <div id="cameraActivePanel">
           <div class="mb-3 text-start">
-            <label class="form-label fw-bold">Tipe Presensi:</label>
+            <label class="form-label fw-bold">Tipe Presensi (Sesuai Hak Akses Anda):</label>
             <select id="tipePresensi" class="form-select" onchange="onChangeTipePresensiScanner()">
               <option value="siswa">Presensi Siswa</option>
               <option value="guru">Presensi Guru</option>
             </select>
+            <small class="text-muted d-block mt-1" id="hintHakAksesScanner"></small>
           </div>
 
           <div class="mb-3 text-start" id="boxKegiatanGuru" style="display: none;">
@@ -271,111 +275,72 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN & SIGN UP OPERATOR / GURU -->
+  <!-- MODAL LOGIN OPERATOR / GURU (SUMBER DATA: SHEET GURU & SUPER ADMIN) -->
   <div class="modal fade" id="modalAuthOperator" data-bs-backdrop="static" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
-        <div class="modal-header bg-primary text-white border-0 pb-2">
+        <div class="modal-header bg-primary text-white border-0">
           <div>
-            <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-id-badge me-2"></i> Portal Petugas Presensi</h5>
-            <small class="opacity-75">SMK Negeri 1 Purwoasri</small>
+            <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-id-badge me-2"></i> Login Operator Presensi</h5>
+            <small class="opacity-75">Terintegrasi Master Data Guru SMKN 1 Purwoasri</small>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4 text-start">
-          <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-3" role="tablist">
-            <li class="nav-item">
-              <button class="nav-link active fw-bold small" id="tabBtnLoginOp" data-bs-toggle="pill" data-bs-target="#paneLoginOp" type="button">
-                <i class="fa-solid fa-right-to-bracket me-1"></i> Login
-              </button>
-            </li>
-            <li class="nav-item">
-              <button class="nav-link fw-bold small" id="tabBtnSignupOp" data-bs-toggle="pill" data-bs-target="#paneSignupOp" type="button">
-                <i class="fa-solid fa-user-plus me-1"></i> Sign Up (Daftar)
-              </button>
-            </li>
-          </ul>
-
-          <div class="tab-content">
-            <!-- FORM LOGIN OPERATOR -->
-            <div class="tab-pane fade show active" id="paneLoginOp">
-              <form id="formLoginOperator">
-                <div class="mb-3">
-                  <label class="form-label small fw-bold">Username</label>
-                  <input type="text" id="loginOpUser" class="form-control" placeholder="Masukkan username operator..." required>
-                </div>
-                <div class="mb-4">
-                  <label class="form-label small fw-bold">Password</label>
-                  <input type="password" id="loginOpPass" class="form-control" placeholder="Masukkan password..." required>
-                </div>
-                <button type="submit" id="btnSubmitLoginOp" class="btn btn-primary w-100 fw-bold py-2 rounded-3">
-                  <i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & CEK JADWAL
-                </button>
-              </form>
-            </div>
-
-            <!-- FORM SIGN UP OPERATOR -->
-            <div class="tab-pane fade" id="paneSignupOp">
-              <form id="formSignupOperator">
-                <div class="mb-2">
-                  <label class="form-label small fw-bold">Nama Lengkap & Gelar</label>
-                  <input type="text" id="signupOpNama" class="form-control" placeholder="Contoh: Drs. Ahmad Fauzi, M.Pd." required>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label small fw-bold">NIP / Jabatan Tugas</label>
-                  <input type="text" id="signupOpJabatan" class="form-control" placeholder="Contoh: Guru Piket / Waka Kesiswaan" required>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label small fw-bold">Username Baru</label>
-                  <input type="text" id="signupOpUser" class="form-control" placeholder="Buat username tanpa spasi..." required>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-bold">Password Baru</label>
-                  <input type="password" id="signupOpPass" class="form-control" placeholder="Minimal 4 karakter..." minlength="4" required>
-                </div>
-                <button type="submit" id="btnSubmitSignupOp" class="btn btn-success w-100 fw-bold py-2 rounded-3">
-                  <i class="fa-solid fa-user-check me-2"></i> DAFTAR & MASUK
-                </button>
-              </form>
-            </div>
+          <div class="alert alert-light border small mb-3">
+            <i class="fa-solid fa-circle-info text-primary me-1"></i>
+            Masukkan <b>NIP Guru</b> Anda sebagai Username. Password default awal adalah <b>123456</b> (dapat diubah setelah login).
           </div>
+          <form id="formLoginOperator">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">NIP Guru / Username</label>
+              <input type="text" id="loginOpUser" class="form-control" placeholder="Contoh: 19650525 199103 1 020" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label small fw-bold">Password</label>
+              <input type="password" id="loginOpPass" class="form-control" placeholder="Default: 123456" required>
+            </div>
+            <button type="submit" id="btnSubmitLoginOp" class="btn btn-primary w-100 fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & CEK HAK AKSES
+            </button>
+          </form>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL EDIT PROFIL & UBAH PASSWORD OPERATOR -->
+  <!-- MODAL EDIT PROFIL & UBAH PASSWORD GURU / OPERATOR -->
   <div class="modal fade" id="modalEditProfilOperator" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
         <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-gear me-2"></i> Edit Profil & Password</h5>
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-gear me-2"></i> Edit Profil & Password Guru</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4 text-start">
           <form id="formEditProfilOperator">
             <div class="mb-2">
+              <label class="form-label small fw-bold">NIP (Username Login - Tetap)</label>
+              <input type="text" id="editOpUser" class="form-control bg-light" readonly>
+            </div>
+            <div class="mb-2">
               <label class="form-label small fw-bold">Nama Lengkap & Gelar</label>
               <input type="text" id="editOpNama" class="form-control" required>
             </div>
-            <div class="mb-2">
-              <label class="form-label small fw-bold">NIP / Jabatan</label>
-              <input type="text" id="editOpJabatan" class="form-control" required>
-            </div>
             <div class="mb-3">
-              <label class="form-label small fw-bold">Username Login</label>
-              <input type="text" id="editOpUser" class="form-control" required>
+              <label class="form-label small fw-bold">Jabatan / Mata Pelajaran</label>
+              <input type="text" id="editOpJabatan" class="form-control" required>
             </div>
 
             <div class="border-top pt-3 mt-3">
               <div class="fw-bold small text-primary mb-2"><i class="fa-solid fa-key me-1"></i> Ubah Password (Opsional)</div>
               <div class="mb-2">
-                <label class="form-label small text-muted mb-1">Password Lama</label>
+                <label class="form-label small text-muted mb-1">Password Lama (Default: 123456)</label>
                 <input type="password" id="editOpOldPass" class="form-control form-control-sm" placeholder="Isi jika ingin mengganti password...">
               </div>
               <div class="mb-3">
                 <label class="form-label small text-muted mb-1">Password Baru</label>
-                <input type="password" id="editOpNewPass" class="form-control form-control-sm" placeholder="Kosongkan jika password tetap...">
+                <input type="password" id="editOpNewPass" class="form-control form-control-sm" placeholder="Minimal 4 karakter...">
               </div>
             </div>
 
@@ -522,7 +487,6 @@
     </div>
   </div>
 
-  <!-- KANVAS ANIMASI KUNANG-KUNANG -->
   <canvas id="fxCanvas"></canvas>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -539,7 +503,7 @@
     let modalEditProfilOp = null;
     let dataMonitoringAktif = null;
     let currentOperator = null;
-    let jadwalOperatorHariIni = { canSiswa: false, canGuru: false, hasAnySchedule: false, tanggalHariIni: "" };
+    let jadwalOperatorHariIni = { canSiswa: false, canGuru: false, hasAnySchedule: false, isSuperAdmin: false, tanggalHariIni: "" };
 
     const Toast = Swal.mixin({
       toast: true,
@@ -570,22 +534,17 @@
           setOperatorAktif(JSON.parse(savedOp), null, true);
         } catch (e) {
           localStorage.removeItem(OPERATOR_STORAGE_KEY);
-          bukaModalAuthOperator('login');
+          bukaModalAuthOperator();
         }
       } else {
-        bukaModalAuthOperator('login');
+        bukaModalAuthOperator();
       }
     });
 
     // =========================================================================
-    // MANAJEMEN SESI LOGIN, SIGN UP, PROFIL & SINKRONISASI JADWAL HARIAN
+    // MANAJEMEN SESI LOGIN, PROFIL & PEMISAHAN HAK AKSES (SISWA VS GURU)
     // =========================================================================
-    function bukaModalAuthOperator(tabMode) {
-      if (tabMode === 'signup') {
-        bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnSignupOp')).show();
-      } else {
-        bootstrap.Tab.getOrCreateInstance(document.getElementById('tabBtnLoginOp')).show();
-      }
+    function bukaModalAuthOperator() {
       modalAuthOp.show();
     }
 
@@ -599,11 +558,24 @@
       const inisial = (opData.nama || "OP").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
       document.getElementById('opAvatarInitial').innerText = inisial || "OP";
       document.getElementById('opDisplayName').innerText = opData.nama;
-      document.getElementById('opDisplayJabatan').innerText = opData.jabatan || "Petugas";
+      document.getElementById('opDisplayJabatan').innerText = opData.jabatan || "Guru";
 
       document.getElementById('dropOpNama').innerText = opData.nama;
       document.getElementById('dropOpUser').innerText = opData.username;
-      document.getElementById('dropOpJabatan').innerText = opData.jabatan || "Guru / Operator";
+      document.getElementById('dropOpJabatan').innerText = opData.jabatan || "Guru SMKN 1 Purwoasri";
+
+      // Tampilkan peringatan jika password guru masih default 123456
+      const alertDef = document.getElementById('alertDefaultPass');
+      if (opData.isDefaultPassword && opData.role !== 'Super Admin') {
+        alertDef.classList.remove('d-none');
+      } else {
+        alertDef.classList.add('d-none');
+      }
+
+      // Sembunyikan edit profil jika login sebagai Super Admin (dikelola di admin.html)
+      const isSuperAdmin = (opData.role === 'Super Admin');
+      document.getElementById('menuItemEditProfil').classList.toggle('d-none', isSuperAdmin);
+      document.getElementById('btnShortcutProfil').classList.toggle('d-none', isSuperAdmin);
 
       document.getElementById('alertWajibLogin').classList.add('d-none');
       document.getElementById('scannerWorkspace').classList.remove('d-none');
@@ -619,16 +591,17 @@
     function sinkronkanJadwalOperator(showToastNotif) {
       if (!currentOperator) return;
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
-      document.getElementById('badgeJadwalHariIniText').innerHTML = '<span class="badge bg-secondary">Memeriksa jadwal hari ini...</span>';
+      document.getElementById('badgeJadwalHariIniText').innerHTML = '<span class="badge bg-secondary">Memeriksa hak akses hari ini...</span>';
 
-      fetch(`${cleanUrl}?action=cekJadwalOperatorHariIni&username=${encodeURIComponent(currentOperator.username)}`)
+      const roleParam = encodeURIComponent(currentOperator.role || 'Guru');
+      fetch(`${cleanUrl}?action=cekJadwalOperatorHariIni&username=${encodeURIComponent(currentOperator.username)}&role=${roleParam}`)
         .then(res => res.json())
         .then(jadwal => {
           terapkanHakAksesJadwal(jadwal);
           if (showToastNotif) {
             Toast.fire({
               icon: jadwal.hasAnySchedule ? 'success' : 'warning',
-              title: jadwal.hasAnySchedule ? 'Jadwal bertugas hari ini aktif!' : 'Anda tidak terjadwal bertugas hari ini.'
+              title: jadwal.hasAnySchedule ? 'Hak akses presensi hari ini aktif!' : 'Anda tidak terjadwal bertugas hari ini.'
             });
           }
         })
@@ -638,20 +611,24 @@
     }
 
     function terapkanHakAksesJadwal(jadwal) {
-      jadwalOperatorHariIni = jadwal || { canSiswa: false, canGuru: false, hasAnySchedule: false, tanggalHariIni: "" };
+      jadwalOperatorHariIni = jadwal || { canSiswa: false, canGuru: false, hasAnySchedule: false, isSuperAdmin: false, tanggalHariIni: "" };
 
       const badgeText = document.getElementById('badgeJadwalHariIniText');
       const dropBadge = document.getElementById('dropOpJadwalBadge');
       const alertNoSched = document.getElementById('alertTidakAdaJadwal');
       const camPanel = document.getElementById('cameraActivePanel');
       const selTipe = document.getElementById('tipePresensi');
+      const hintHakAkses = document.getElementById('hintHakAksesScanner');
 
       let labelTugas = [];
-      if (jadwalOperatorHariIni.canSiswa) labelTugas.push("Presensi Siswa");
-      if (jadwalOperatorHariIni.canGuru) labelTugas.push("Presensi Guru");
+      if (jadwalOperatorHariIni.isSuperAdmin) {
+        labelTugas.push("Super Admin (Akses Penuh Siswa & Guru)");
+      } else {
+        if (jadwalOperatorHariIni.canSiswa) labelTugas.push("Presensi Siswa");
+        if (jadwalOperatorHariIni.canGuru) labelTugas.push("Presensi Guru");
+      }
 
       if (!jadwalOperatorHariIni.hasAnySchedule) {
-        // TIDAK ADA JADWAL HARI INI: Kunci kamera, hanya izinkan kelola profil
         badgeText.innerHTML = `<span class="badge bg-danger">Tidak Terjadwal (${jadwalOperatorHariIni.tanggalHariIni || 'Hari Ini'})</span>`;
         dropBadge.innerHTML = `<span class="badge bg-danger">Tidak Bertugas Hari Ini</span>`;
 
@@ -666,15 +643,14 @@
         return;
       }
 
-      // TERJADWAL HARI INI: Aktifkan tipe presensi sesuai jadwal
       const tugasGabung = labelTugas.join(" & ");
-      badgeText.innerHTML = `<span class="badge bg-success"><i class="fa-solid fa-check-circle me-1"></i> Jadwal Hari Ini: ${tugasGabung}</span>`;
-      dropBadge.innerHTML = `<span class="badge bg-success">Tugas: ${tugasGabung}</span>`;
+      badgeText.innerHTML = `<span class="badge bg-success"><i class="fa-solid fa-shield-halved me-1"></i> Hak Akses: ${tugasGabung}</span>`;
+      dropBadge.innerHTML = `<span class="badge bg-success">${tugasGabung}</span>`;
 
       alertNoSched.classList.add('d-none');
       camPanel.classList.remove('d-none');
 
-      // Sesuaikan opsi dropdown tipe presensi agar otomatis memilih yang diizinkan
+      // Kunci opsi yang bukan hak aksesnya
       const optSiswa = selTipe.querySelector('option[value="siswa"]');
       const optGuru  = selTipe.querySelector('option[value="guru"]');
       optSiswa.disabled = !jadwalOperatorHariIni.canSiswa;
@@ -682,9 +658,14 @@
 
       if (jadwalOperatorHariIni.canSiswa && !jadwalOperatorHariIni.canGuru) {
         selTipe.value = "siswa";
+        hintHakAkses.innerHTML = '<i class="fa-solid fa-lock text-warning me-1"></i>Anda hanya memiliki akses <b>Presensi Siswa</b> hari ini.';
       } else if (!jadwalOperatorHariIni.canSiswa && jadwalOperatorHariIni.canGuru) {
         selTipe.value = "guru";
+        hintHakAkses.innerHTML = '<i class="fa-solid fa-lock text-warning me-1"></i>Anda hanya memiliki akses <b>Presensi Guru</b> hari ini.';
+      } else {
+        hintHakAkses.innerHTML = '<i class="fa-solid fa-check-double text-success me-1"></i>Anda memiliki akses penuh (<b>Siswa & Guru</b>).';
       }
+
       onChangeTipePresensiScanner();
 
       if (!html5QrCode || !html5QrCode.isScanning) {
@@ -693,9 +674,16 @@
     }
 
     function onChangeTipePresensiScanner() {
-      const tipe = document.getElementById('tipePresensi').value;
+      const selTipe = document.getElementById('tipePresensi');
+      // Cegah manipulasi pilihan jika tidak punya izin
+      if (selTipe.value === 'siswa' && !jadwalOperatorHariIni.canSiswa && jadwalOperatorHariIni.canGuru) {
+        selTipe.value = 'guru';
+      } else if (selTipe.value === 'guru' && !jadwalOperatorHariIni.canGuru && jadwalOperatorHariIni.canSiswa) {
+        selTipe.value = 'siswa';
+      }
+
       const boxKegiatan = document.getElementById('boxKegiatanGuru');
-      boxKegiatan.style.display = (tipe === 'guru') ? 'block' : 'none';
+      boxKegiatan.style.display = (selTipe.value === 'guru') ? 'block' : 'none';
     }
 
     function logoutOperator() {
@@ -714,7 +702,7 @@
 
         localStorage.removeItem(OPERATOR_STORAGE_KEY);
         currentOperator = null;
-        jadwalOperatorHariIni = { canSiswa: false, canGuru: false, hasAnySchedule: false };
+        jadwalOperatorHariIni = { canSiswa: false, canGuru: false, hasAnySchedule: false, isSuperAdmin: false };
 
         if (html5QrCode && html5QrCode.isScanning) {
           html5QrCode.stop().catch(() => {});
@@ -730,11 +718,11 @@
           title: 'Anda telah keluar dari sesi operator.'
         });
 
-        bukaModalAuthOperator('login');
+        bukaModalAuthOperator();
       });
     }
 
-    // Submit Login Operator
+    // Submit Login Operator (Sheet Guru / Super Admin)
     document.getElementById('formLoginOperator').addEventListener('submit', function(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmitLoginOp');
@@ -753,7 +741,7 @@
       .then(res => res.json())
       .then(res => {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & CEK JADWAL';
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & CEK HAK AKSES';
         if (res.success && res.operator) {
           document.getElementById('formLoginOperator').reset();
           modalAuthOp.hide();
@@ -776,14 +764,14 @@
           Swal.fire({
             icon: 'error',
             title: 'Login Gagal',
-            text: res.message || 'Username atau Password salah!',
+            text: res.message || 'NIP / Username atau Password salah!',
             confirmButtonColor: '#0d6efd'
           });
         }
       })
       .catch(() => {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & CEK JADWAL';
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i> MASUK & CEK HAK AKSES';
         Swal.fire({
           icon: 'error',
           title: 'Koneksi Gagal',
@@ -793,71 +781,18 @@
       });
     });
 
-    // Submit Sign Up Operator
-    document.getElementById('formSignupOperator').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btnSubmitSignupOp');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mendaftarkan akun...';
-
-      const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
-      fetch(cleanUrl, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: "signupOperatorPresensi",
-          nama: document.getElementById('signupOpNama').value,
-          jabatan: document.getElementById('signupOpJabatan').value,
-          username: document.getElementById('signupOpUser').value,
-          password: document.getElementById('signupOpPass').value
-        })
-      })
-      .then(res => res.json())
-      .then(res => {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-user-check me-2"></i> DAFTAR & MASUK';
-        if (res.success && res.operator) {
-          document.getElementById('formSignupOperator').reset();
-          modalAuthOp.hide();
-          setOperatorAktif(res.operator, res.jadwalHariIni, false);
-          Swal.fire({
-            icon: 'success',
-            title: 'Pendaftaran Berhasil!',
-            text: res.message,
-            confirmButtonColor: '#0d6efd'
-          });
-        } else {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Pendaftaran Ditolak',
-            text: res.message || 'Pendaftaran gagal!',
-            confirmButtonColor: '#0d6efd'
-          });
-        }
-      })
-      .catch(() => {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-user-check me-2"></i> DAFTAR & MASUK';
-        Swal.fire({
-          icon: 'error',
-          title: 'Koneksi Gagal',
-          text: 'Gagal terhubung ke server Apps Script!',
-          confirmButtonColor: '#0d6efd'
-        });
-      });
-    });
-
-    // Buka Modal Edit Profil & Ubah Password
+    // Buka Modal Edit Profil & Ubah Password Guru
     function bukaModalEditProfil() {
-      if (!currentOperator) return;
+      if (!currentOperator || currentOperator.role === 'Super Admin') return;
+      document.getElementById('editOpUser').value = currentOperator.username || "";
       document.getElementById('editOpNama').value = currentOperator.nama || "";
       document.getElementById('editOpJabatan').value = currentOperator.jabatan || "";
-      document.getElementById('editOpUser').value = currentOperator.username || "";
       document.getElementById('editOpOldPass').value = "";
       document.getElementById('editOpNewPass').value = "";
       modalEditProfilOp.show();
     }
 
-    // Submit Edit Profil & Ubah Password
+    // Submit Edit Profil & Ubah Password Guru
     document.getElementById('formEditProfilOperator').addEventListener('submit', function(e) {
       e.preventDefault();
       if (!currentOperator) return;
@@ -871,8 +806,8 @@
         method: 'POST',
         body: JSON.stringify({
           action: "updateProfilOperatorPresensi",
+          role: currentOperator.role || "Guru",
           oldUsername: currentOperator.username,
-          username: document.getElementById('editOpUser').value,
           nama: document.getElementById('editOpNama').value,
           jabatan: document.getElementById('editOpJabatan').value,
           oldPassword: document.getElementById('editOpOldPass').value,
@@ -950,7 +885,7 @@
 
     function onScanSuccess(decodedText) {
       if (!currentOperator) {
-        bukaModalAuthOperator('login');
+        bukaModalAuthOperator();
         return;
       }
       const tipe = document.getElementById('tipePresensi').value;
@@ -958,8 +893,8 @@
           (tipe === 'guru' && !jadwalOperatorHariIni.canGuru)) {
         Swal.fire({
           icon: 'error',
-          title: 'Tidak Memiliki Jadwal',
-          text: `Anda tidak terjadwal sebagai operator presensi ${tipe} pada hari ini.`,
+          title: 'Akses Ditolak',
+          text: `Anda tidak memiliki hak akses untuk memproses Presensi ${tipe.toUpperCase()} hari ini.`,
           confirmButtonColor: '#0d6efd'
         });
         return;
@@ -986,6 +921,7 @@
 
       const cleanUrl = WEB_APP_URL.replace(/\/u\/\d+\//, '/');
       const operatorLabel = `${currentOperator.nama} (${currentOperator.username})`;
+      const roleParam = encodeURIComponent(currentOperator.role || 'Guru');
       let requestUrl = "";
 
       if (tipe === 'guru') {
@@ -995,13 +931,15 @@
           + '&tipe=guru'
           + '&kegiatan=' + encodeURIComponent(kegiatan)
           + '&operator=' + encodeURIComponent(operatorLabel)
-          + '&operatorUser=' + encodeURIComponent(currentOperator.username);
+          + '&operatorUser=' + encodeURIComponent(currentOperator.username)
+          + '&operatorRole=' + roleParam;
       } else {
         requestUrl = cleanUrl
           + '?nis=' + encodeURIComponent(decodedText)
           + '&tipe=siswa'
           + '&operator=' + encodeURIComponent(operatorLabel)
-          + '&operatorUser=' + encodeURIComponent(currentOperator.username);
+          + '&operatorUser=' + encodeURIComponent(currentOperator.username)
+          + '&operatorRole=' + roleParam;
       }
 
       fetch(requestUrl)
@@ -1534,7 +1472,6 @@
     }
   </script>
 
-  <!-- SCRIPT PARTIKEL KUNANG-KUNANG -->
   <script>
   (function() {
     const canvas = document.getElementById('fxCanvas');
